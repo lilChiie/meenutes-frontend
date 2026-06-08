@@ -5,10 +5,11 @@ import "./db/ecommerce";
 import "./db/notification";
 
 Mock.onAny().passThrough();
-export * from "./meetings";
-export * from "./meeting_rooms";
-export * from "./employees";
-export * from "./status";
+export * from "./event";
+export * from "./event_divisions";
+export * from "./internal_divisions";
+export * from "./meeting_minutes";
 export * from "./auth";
-export * from "./attendance";
 export * from "./summarization";
+export * from "./dashboard";
+export * from "./transcription";

@@ -12,13 +12,11 @@ const root = createRoot(document.getElementById("root"));
 const queryClient = new QueryClient();
 
 root.render(
-  <StrictMode>
-    <BrowserRouter>
-      <QueryClientProvider client={queryClient}>
-        <ConfirmProvider>
-          <App />
-        </ConfirmProvider>
-      </QueryClientProvider>
-    </BrowserRouter>
-  </StrictMode>
+  <BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <ConfirmProvider>
+        <App />
+      </ConfirmProvider>
+    </QueryClientProvider>
+  </BrowserRouter>
 );

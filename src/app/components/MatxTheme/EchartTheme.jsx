@@ -1,4 +1,4 @@
-import * as echarts from "echarts";
+import * as  from "echarts";
 
 export const EchartTheme = (MuiTheme) => ({
   backgroundColor: MuiTheme.palette.background.paper,

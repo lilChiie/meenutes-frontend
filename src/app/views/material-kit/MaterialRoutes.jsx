@@ -1,58 +1,40 @@
 import { lazy } from "react";
 import Loadable from "app/components/Loadable";
 
-const AppForm = Loadable(lazy(() => import("./forms/AppForm")));
-const AppMenu = Loadable(lazy(() => import("./menu/AppMenu")));
-const AppIcon = Loadable(lazy(() => import("./icons/AppIcon")));
-const AppProgress = Loadable(lazy(() => import("./AppProgress")));
-const AppRadio = Loadable(lazy(() => import("./radio/AppRadio")));
-const AppTable = Loadable(lazy(() => import("./tables/AppTable")));
-const AppSwitch = Loadable(lazy(() => import("./switch/AppSwitch")));
-const AppSlider = Loadable(lazy(() => import("./slider/AppSlider")));
-const AppDialog = Loadable(lazy(() => import("./dialog/AppDialog")));
-const AppButton = Loadable(lazy(() => import("./buttons/AppButton")));
-const AppCheckbox = Loadable(lazy(() => import("./checkbox/AppCheckbox")));
-const AppSnackbar = Loadable(lazy(() => import("./snackbar/AppSnackbar")));
-const AppAutoComplete = Loadable(lazy(() => import("./auto-complete/AppAutoComplete")));
-const AppExpansionPanel = Loadable(lazy(() => import("./expansion-panel/AppExpansionPanel")));
-const Dashboard = Loadable(lazy(() => import("../dashboard/dashboard")));
+const CalendarDaily = Loadable(lazy(() => import("../Calendar/Daily")));
+const CalendarWeekly = Loadable(lazy(() => import("../Calendar/Weekly")));
+const CalendarMonthly = Loadable(lazy(() => import("../Calendar/Monthly")));
 
-const BookingList = Loadable(lazy(() => import("../Booking/BookingList")));
-const BookingAdd = Loadable(lazy(() => import("../Booking/BookingAdd")));
-const BookingDetail = Loadable(lazy(() => import("../Booking/BookingDetail")));
-const MeetingStart = Loadable(lazy(() => import("../Booking/MeetingStart")));
-const BookingMonthly = Loadable(lazy(() => import("../Booking/BookingMonthly")));
-const MeetingListWeekly = Loadable(lazy(() => import("../Booking/MeetingListWeekly")));
-const MeetingListDaily = Loadable(lazy(() => import("../Booking/MeetingListDaily")));
-const ManagementRooms = Loadable(lazy(() => import("../Management/RoomList")));
-const ManagementUser = Loadable(lazy(() => import("../Management/UserList")));
+const InternalMeeting = Loadable(lazy(() => import("../Internal/Internal")));
+const InternalDivisions = Loadable(lazy(() => import("../Internal/InternalDivision")));
+
+const EventMeeting = Loadable(lazy(() => import("../Event/Event")));
+const EventDetail = Loadable(lazy(() => import("../Event/EventDetail")));
+const EventDivision = Loadable(lazy(() => import("../Event/EventDivision")));
+
+const AddMeetingMinutes = Loadable(lazy(() => import("../Minutes/AddMinutes")));
+const MinutesDetail = Loadable(lazy(() => import("../Minutes/MinutesDetail")));
 
 const materialRoutes = [
-  { path: "/material/table", element: <AppTable /> },
-  { path: "/material/form", element: <AppForm /> },
-  { path: "/material/buttons", element: <AppButton /> },
-  { path: "/material/icons", element: <AppIcon /> },
-  { path: "/material/progress", element: <AppProgress /> },
-  { path: "/material/menu", element: <AppMenu /> },
-  { path: "/material/checkbox", element: <AppCheckbox /> },
-  { path: "/material/switch", element: <AppSwitch /> },
-  { path: "/material/radio", element: <AppRadio /> },
-  { path: "/material/slider", element: <AppSlider /> },
-  { path: "/material/autocomplete", element: <AppAutoComplete /> },
-  { path: "/material/expansion-panel", element: <AppExpansionPanel /> },
-  { path: "/material/dialog", element: <AppDialog /> },
-  { path: "/material/snackbar", element: <AppSnackbar /> },
-  { path: "/dashboard", element: <Dashboard /> },
+  { path: "/calendar/month", element: <CalendarMonthly /> },
+  { path: "/calendar/week", element: <CalendarWeekly /> },
+  { path: "/calendar/day", element: <CalendarDaily /> },
 
-  { path: "/booking/list", element: <BookingList /> },
-  { path: "/booking/add", element: <BookingAdd /> },
-  { path: "/meeting/detail", element: <BookingDetail /> },
-  { path: "/meeting/start", element: <MeetingStart /> },
-  { path: "/meeting/month", element: <BookingMonthly /> },
-  { path: "/meeting/week", element: <MeetingListWeekly /> },
-  { path: "/meeting/day", element: <MeetingListDaily /> },
-  { path: "/management/rooms", element: <ManagementRooms /> },
-  { path: "/management/user", element: <ManagementUser /> }
+  { path: "/meeting/internal", element: <InternalMeeting /> },
+  { path: "/internal/divisions/:divisionId", element: <InternalDivisions /> },
+
+  { path: "/meeting/event", element: <EventMeeting /> },
+  { path: "/event/detail/:id", element: <EventDetail /> },
+  {
+    path: "/events/:eventId/divisions/:divisionId",
+    element: <EventDivision />
+  },
+  { path: "/minutes/:id", element: <MinutesDetail /> },
+
+  { path: "/events/:eventId/minutes/create", element: <AddMeetingMinutes /> },
+  { path: "/events/:eventId/divisions/:divisionId/minutes/create", element: <AddMeetingMinutes /> },
+  { path: "/internal/minutes/create", element: <AddMeetingMinutes /> },
+  { path: "/internal/divisions/:divisionId/minutes/create", element: <AddMeetingMinutes /> }
 ];
 
 export default materialRoutes;

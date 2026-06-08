@@ -110,7 +110,7 @@ const Layout1Topbar = () => {
             menuButton={
               <UserMenu>
                 <Span>
-                  Hi <strong>{user?.username || "Guest"}</strong>
+                  Hi <strong>{user?.name || "Guest"}</strong>
                 </Span>
 
                 <Avatar

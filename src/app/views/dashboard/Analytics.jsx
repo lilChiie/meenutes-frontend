@@ -1,474 +1,494 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import {
+  Alert,
+  Avatar,
   Box,
-  Typography,
   Button,
   Card,
   CardContent,
   Chip,
-  Avatar,
-  Divider,
   CircularProgress,
-  Alert,
-  styled,
-  useTheme
+  Divider,
+  Grid2,
+  IconButton,
+  Typography
 } from "@mui/material";
 import {
+  AccountTree as DivisionIcon,
+  ArrowForwardIos as ArrowIcon,
+  Business as BusinessIcon,
+  CalendarToday as CalendarIcon,
+  Description as DescriptionIcon,
   Event as EventIcon,
-  Schedule as ScheduleIcon,
-  MeetingRoom as RoomIcon,
-  Person as PersonIcon,
-  PlayArrow as PlayIcon,
-  AccessTime as TimeIcon
+  Group as GroupIcon,
+  Refresh as RefreshIcon,
+  TrendingUp as TrendingUpIcon
 } from "@mui/icons-material";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
+
 import { Breadcrumb } from "app/components";
-import MainCard from "app/components/MainCard";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import { useNavigate } from "react-router-dom";
-import { getMeetings, getMeetingsMonthly } from "@api";
-import useAuth from "app/hooks/useAuth";
+import { getDashboardMonthlyActivity, getDashboardSummary, getEvents, getMinutes } from "@api";
 
-dayjs.extend(utc);
+// ─── Constants ───────────────────────────────────────────────────────────────
 
-const Container = styled("div")(({ theme }) => ({
-  margin: "30px",
-  [theme.breakpoints.down("sm")]: { margin: "16px" },
-  "& .breadcrumb": {
-    marginBottom: "30px",
-    [theme.breakpoints.down("sm")]: { marginBottom: "16px" }
-  }
-}));
+const COLOR = {
+  primary: "#6366f1",
+  success: "#10b981",
+  warning: "#f59e0b",
+  danger: "#ef4444",
+  info: "#3b82f6",
+  purple: "#8b5cf6",
+  muted: "#94a3b8"
+};
 
-const MeetingCard = styled(Card)(({ theme }) => ({
-  marginBottom: theme.spacing(2),
-  transition: "all 0.3s ease-in-out",
-  "&:hover": {
-    boxShadow: theme.shadows[8],
-    transform: "translateY(-4px)"
-  }
-}));
+const PIE_COLORS = [COLOR.primary, COLOR.success, COLOR.warning, COLOR.danger];
 
-const Analytics = () => {
-  const theme = useTheme();
-  const navigate = useNavigate();
-  const { user } = useAuth();
+// ─── Sub-components ──────────────────────────────────────────────────────────
 
-  const [meetingsData, setMeetingsData] = useState([]);
-  const [monthlyMeetingsData, setMonthlyMeetingsData] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [error, setError] = useState(null);
-
-  // Fetch today's meetings and monthly meetings
-  useEffect(() => {
-    const fetchMeetingsData = async () => {
-      try {
-        setIsLoading(true);
-        setIsError(false);
-
-        console.log("📅 Fetching today's meetings...");
-        const todayRes = await getMeetings();
-        console.log("✅ Today's meetings response:", todayRes);
-
-        console.log("📅 Fetching monthly meetings...");
-        const currentMonth = dayjs.utc().month() + 1;
-        const currentYear = dayjs.utc().year();
-        const monthlyRes = await getMeetingsMonthly(currentMonth, currentYear);
-        console.log("✅ Monthly meetings response:", monthlyRes);
-
-        // Handle different possible response structures for today's meetings
-        let todayMeetings = [];
-        if (Array.isArray(todayRes)) {
-          todayMeetings = todayRes;
-        } else if (Array.isArray(todayRes?.data)) {
-          todayMeetings = todayRes.data;
-        } else if (Array.isArray(todayRes?.data?.data)) {
-          todayMeetings = todayRes.data.data;
-        } else if (Array.isArray(todayRes?.meetings)) {
-          todayMeetings = todayRes.meetings;
-        } else {
-          console.warn("⚠️ Unexpected today's response structure:", todayRes);
-          todayMeetings = [];
-        }
-
-        // Handle different possible response structures for monthly meetings
-        let monthlyMeetings = [];
-        if (Array.isArray(monthlyRes)) {
-          monthlyMeetings = monthlyRes;
-        } else if (Array.isArray(monthlyRes?.data)) {
-          monthlyMeetings = monthlyRes.data;
-        } else if (Array.isArray(monthlyRes?.data?.data)) {
-          monthlyMeetings = monthlyRes.data.data;
-        } else if (Array.isArray(monthlyRes?.meetings)) {
-          monthlyMeetings = monthlyRes.meetings;
-        } else {
-          console.warn("⚠️ Unexpected monthly response structure:", monthlyRes);
-          monthlyMeetings = [];
-        }
-
-        console.log("✅ Final processed today's meetings:", todayMeetings);
-        console.log("✅ Final processed monthly meetings:", monthlyMeetings);
-        setMeetingsData(todayMeetings);
-        setMonthlyMeetingsData(monthlyMeetings);
-      } catch (err) {
-        console.error("❌ Error fetching meetings data:", err);
-        setIsError(true);
-        setError(err);
-      } finally {
-        setIsLoading(false);
+const StatCard = ({ icon, label, value, color }) => (
+  <Card
+    elevation={0}
+    sx={{
+      borderRadius: 3,
+      border: "1px solid",
+      borderColor: "divider",
+      height: "100%",
+      position: "relative",
+      overflow: "hidden",
+      transition: "transform 0.2s, box-shadow 0.2s",
+      "&:hover": {
+        transform: "translateY(-2px)",
+        boxShadow: "0 8px 24px rgba(0,0,0,0.08)"
       }
-    };
+    }}
+  >
+    {/* Accent bar */}
+    <Box
+      sx={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 3,
+        background: color,
+        borderRadius: "12px 12px 0 0"
+      }}
+    />
 
-    fetchMeetingsData();
-  }, []);
-
-  // Filter and sort meetings for current user
-  const userTodaysMeetings = useMemo(() => {
-    if (!meetingsData || !user) return [];
-
-    const today = dayjs.utc().format("YYYY-MM-DD");
-
-    const userMeetings = meetingsData.filter((meeting) => {
-      const meetingDate = meeting.start_date_time.includes("T")
-        ? dayjs.utc(meeting.start_date_time).format("YYYY-MM-DD")
-        : dayjs.utc(meeting.start_date_time, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD");
-
-      return meeting.author_name === user.username && meetingDate === today;
-    });
-
-    // Sort by start time (earliest first)
-    return userMeetings.sort((a, b) => {
-      const timeA = a.start_date_time.includes("T")
-        ? dayjs.utc(a.start_date_time)
-        : dayjs.utc(a.start_date_time, "YYYY-MM-DD HH:mm");
-      const timeB = b.start_date_time.includes("T")
-        ? dayjs.utc(b.start_date_time)
-        : dayjs.utc(b.start_date_time, "YYYY-MM-DD HH:mm");
-
-      return timeA.diff(timeB);
-    });
-  }, [meetingsData, user]);
-
-  // Filter monthly meetings for current user
-  const userMonthlyMeetings = useMemo(() => {
-    if (!monthlyMeetingsData || !user) return [];
-
-    return monthlyMeetingsData.filter((meeting) => {
-      return meeting.author_name === user.username;
-    });
-  }, [monthlyMeetingsData, user]);
-
-  const handleStartMeeting = (meetingId) => {
-    navigate(`/meeting/start?id=${meetingId}`);
-  };
-
-  const getStatusColor = (statusId) => {
-    switch (Number(statusId)) {
-      case 1:
-        return "primary";
-      case 2:
-        return "warning";
-      case 3:
-        return "success";
-      case 4:
-        return "error";
-      default:
-        return "default";
-    }
-  };
-
-  const getStatusLabel = (statusId) => {
-    switch (Number(statusId)) {
-      case 1:
-        return "Scheduled";
-      case 2:
-        return "In Progress";
-      case 3:
-        return "Completed";
-      case 4:
-        return "Cancelled";
-      default:
-        return "Unknown";
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <Container>
-        <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
-          <CircularProgress />
-          <Typography sx={{ ml: 2 }}>Loading today's meetings...</Typography>
+    <CardContent sx={{ pt: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="flex-start">
+        <Box>
+          <Typography variant="body2" color="text.secondary" fontWeight={500} mb={0.5}>
+            {label}
+          </Typography>
+          <Typography variant="h3" fontWeight={700} sx={{ color }}>
+            {value}
+          </Typography>
         </Box>
-      </Container>
-    );
-  }
 
-  if (isError) {
-    return (
-      <Container>
-        <Alert severity="error">
-          Error loading meetings: {error?.message || "Failed to load meetings"}
-        </Alert>
-      </Container>
-    );
-  }
+        <Avatar sx={{ bgcolor: `${color}18`, width: 48, height: 48 }}>
+          {React.cloneElement(icon, { sx: { color, fontSize: 22 } })}
+        </Avatar>
+      </Box>
+    </CardContent>
+  </Card>
+);
 
-  return (
-    <Container>
-      <Box className="breadcrumb">
-        <Breadcrumb
-          routeSegments={[{ name: "Dashboard", path: "/dashboard" }, { name: "Analytics" }]}
-        />
+const SectionCard = ({ title, children, action }) => (
+  <Card
+    elevation={0}
+    sx={{ borderRadius: 3, border: "1px solid", borderColor: "divider", height: "100%" }}
+  >
+    <CardContent>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Typography variant="h6" fontWeight={700}>
+          {title}
+        </Typography>
+        {action}
+      </Box>
+      {children}
+    </CardContent>
+  </Card>
+);
+
+const ListItem = ({ primary, secondary, chip, chipColor }) => (
+  <>
+    <Box
+      display="flex"
+      justifyContent="space-between"
+      alignItems="center"
+      py={1.2}
+      sx={{
+        cursor: "default",
+        transition: "background 0.15s",
+        "&:hover": { bgcolor: "action.hover", borderRadius: 1, px: 0.5 }
+      }}
+    >
+      <Box flex={1} minWidth={0}>
+        <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: "90%" }}>
+          {primary}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {secondary}
+        </Typography>
       </Box>
 
-      <MainCard>
-        <Box sx={{ mb: 3 }}>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 600, mb: 0.5 }}>
-            Today's Meetings
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Your scheduled meetings for {dayjs.utc().format("dddd, MMMM D, YYYY")}
-          </Typography>
-        </Box>
+      {chip && (
+        <Chip
+          label={chip}
+          size="small"
+          sx={{
+            bgcolor: `${chipColor}18`,
+            color: chipColor,
+            fontWeight: 600,
+            fontSize: 11,
+            height: 22
+          }}
+        />
+      )}
+    </Box>
+    <Divider />
+  </>
+);
 
-        {userTodaysMeetings.length === 0 ? (
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 4,
-              color: theme.palette.text.secondary
-            }}
-          >
-            <EventIcon sx={{ fontSize: 48, opacity: 0.3, mb: 2 }} />
-            <Typography variant="h6" sx={{ mb: 1 }}>
-              No meetings scheduled for today
-            </Typography>
-            <Typography variant="body2">You have a free day ahead!</Typography>
-          </Box>
-        ) : (
-          <Box>
-            {userTodaysMeetings.slice(0, 2).map((meeting, index) => (
-              <MeetingCard key={meeting.meeting_id} elevation={2}>
-                <CardContent>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                      mb: 2
-                    }}
-                  >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                      <Avatar
-                        sx={{
-                          bgcolor: theme.palette[getStatusColor(meeting.status_id)].main,
-                          width: 40,
-                          height: 40
-                        }}
-                      >
-                        <EventIcon />
-                      </Avatar>
-                      <Box>
-                        <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
-                          {meeting.meeting_title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {meeting.meeting_purpose || "No description"}
-                        </Typography>
-                      </Box>
-                    </Box>
-                    <Chip
-                      label={getStatusLabel(meeting.status_id)}
-                      color={getStatusColor(meeting.status_id)}
-                      size="small"
-                    />
-                  </Box>
-
-                  <Divider sx={{ my: 2 }} />
-
-                  <Box
-                    sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
-                  >
-                    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <TimeIcon sx={{ fontSize: 16, color: theme.palette.text.secondary }} />
-                        <Typography variant="body2" color="text.secondary">
-                          {meeting.start_date_time.includes("T")
-                            ? dayjs.utc(meeting.start_date_time).format("HH:mm")
-                            : dayjs
-                                .utc(meeting.start_date_time, "YYYY-MM-DD HH:mm")
-                                .format("HH:mm")}{" "}
-                          -{" "}
-                          {meeting.end_date_time.includes("T")
-                            ? dayjs.utc(meeting.end_date_time).format("HH:mm")
-                            : dayjs.utc(meeting.end_date_time, "YYYY-MM-DD HH:mm").format("HH:mm")}
-                        </Typography>
-                      </Box>
-
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <RoomIcon sx={{ fontSize: 16, color: theme.palette.text.secondary }} />
-                        <Typography variant="body2" color="text.secondary">
-                          {meeting.room_name || "No room assigned"}
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      startIcon={<PlayIcon />}
-                      onClick={() => handleStartMeeting(meeting.meeting_id)}
-                      size="small"
-                    >
-                      Start
-                    </Button>
-                  </Box>
-                </CardContent>
-              </MeetingCard>
-            ))}
-
-            {userTodaysMeetings.length > 2 && (
-              <Box sx={{ textAlign: "center", mt: 2 }}>
-                <Button
-                  variant="outlined"
-                  onClick={() => navigate("/Meeting/Day")}
-                  sx={{ minWidth: 120 }}
-                >
-                  View All ({userTodaysMeetings.length})
-                </Button>
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {/* Quick Stats Section */}
-        <Box sx={{ mt: 4 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-            Quick Stats
-          </Typography>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: 2
-            }}
-          >
-            {/* Today's Stats */}
-            <Card elevation={1}>
-              <CardContent sx={{ textAlign: "center", py: 2 }}>
-                <Typography
-                  variant="h4"
-                  sx={{ fontWeight: 700, color: theme.palette.primary.main }}
-                >
-                  {userTodaysMeetings.length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Today's Meetings
-                </Typography>
-              </CardContent>
-            </Card>
-
-            <Card elevation={1}>
-              <CardContent sx={{ textAlign: "center", py: 2 }}>
-                <Typography
-                  variant="h4"
-                  sx={{ fontWeight: 700, color: theme.palette.warning.main }}
-                >
-                  {userTodaysMeetings.filter((m) => m.status_id === 1).length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Upcoming Today
-                </Typography>
-              </CardContent>
-            </Card>
-
-            {/* Monthly Stats */}
-            <Card elevation={1}>
-              <CardContent sx={{ textAlign: "center", py: 2 }}>
-                <Typography
-                  variant="h4"
-                  sx={{ fontWeight: 700, color: theme.palette.secondary.main }}
-                >
-                  {userMonthlyMeetings.length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  This Month
-                </Typography>
-              </CardContent>
-            </Card>
-
-            <Card elevation={1}>
-              <CardContent sx={{ textAlign: "center", py: 2 }}>
-                <Typography
-                  variant="h4"
-                  sx={{ fontWeight: 700, color: theme.palette.warning.main }}
-                >
-                  {userMonthlyMeetings.filter((m) => m.status_id === 1).length}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Scheduled This Month
-                </Typography>
-              </CardContent>
-            </Card>
-
-            <Card elevation={1}>
-              <CardContent sx={{ textAlign: "center", py: 2 }}>
-                <Typography variant="h4" sx={{ fontWeight: 700, color: theme.palette.info.main }}>
-                  {userMonthlyMeetings
-                    .reduce((total, meeting) => {
-                      const start = meeting.start_date_time.includes("T")
-                        ? dayjs.utc(meeting.start_date_time)
-                        : dayjs.utc(meeting.start_date_time, "YYYY-MM-DD HH:mm");
-                      const end = meeting.end_date_time.includes("T")
-                        ? dayjs.utc(meeting.end_date_time)
-                        : dayjs.utc(meeting.end_date_time, "YYYY-MM-DD HH:mm");
-                      return total + end.diff(start, "hour", true);
-                    }, 0)
-                    .toFixed(1)}
-                  h
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Hours This Month
-                </Typography>
-              </CardContent>
-            </Card>
-          </Box>
-        </Box>
-
-        {/* Quick Actions */}
-        <Box sx={{ mt: 3 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-            Quick Actions
-          </Typography>
-          <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<EventIcon />}
-              onClick={() => navigate("/booking/add")}
-            >
-              Create Meeting
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<ScheduleIcon />}
-              onClick={() => navigate("/booking/daily")}
-            >
-              View Daily Schedule
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<RoomIcon />}
-              onClick={() => navigate("/Meeting/Month")}
-            >
-              View Calendar
-            </Button>
-          </Box>
-        </Box>
-      </MainCard>
-    </Container>
+const ChartTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <Box
+      sx={{
+        bgcolor: "background.paper",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 2,
+        p: 1.5,
+        boxShadow: "0 4px 16px rgba(0,0,0,0.1)"
+      }}
+    >
+      <Typography variant="caption" fontWeight={700} mb={0.5} display="block">
+        {label}
+      </Typography>
+      {payload.map((p, i) => (
+        <Typography key={i} variant="caption" display="block" sx={{ color: p.color }}>
+          {p.name}: <strong>{p.value}</strong>
+        </Typography>
+      ))}
+    </Box>
   );
 };
 
-export default Analytics;
+// ─── Stat card definitions ────────────────────────────────────────────────────
+
+const buildStatCards = (summary) => [
+  {
+    icon: <EventIcon />,
+    label: "Total Event",
+    value: summary.total_events ?? 0,
+    color: COLOR.primary
+  },
+  {
+    icon: <BusinessIcon />,
+    label: "Event Division",
+    value: summary.total_event_divisions ?? 0,
+    color: COLOR.success
+  },
+  {
+    icon: <DivisionIcon />,
+    label: "Internal Division",
+    value: summary.total_internal_divisions ?? 0,
+    color: COLOR.warning
+  },
+  {
+    icon: <DescriptionIcon />,
+    label: "Total Notulen",
+    value: summary.total_minutes ?? 0,
+    color: COLOR.danger
+  },
+  {
+    icon: <CalendarIcon />,
+    label: "Hari Ini",
+    value: summary.daily_minutes ?? 0,
+    color: COLOR.info
+  },
+  {
+    icon: <GroupIcon />,
+    label: "Minggu Ini",
+    value: summary.weekly_minutes ?? 0,
+    color: COLOR.success
+  },
+  {
+    icon: <TrendingUpIcon />,
+    label: "Bulan Ini",
+    value: summary.monthly_minutes ?? 0,
+    color: COLOR.purple
+  }
+];
+
+// ─── Main Dashboard ───────────────────────────────────────────────────────────
+
+const Dashboard = () => {
+  const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [summary, setSummary] = useState({});
+  const [monthlyData, setMonthlyData] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [minutes, setMinutes] = useState([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setError("");
+
+        const [summaryRes, monthlyRes, eventsRes, minutesRes] = await Promise.all([
+          getDashboardSummary(),
+          getDashboardMonthlyActivity(),
+          getEvents(),
+          getMinutes()
+        ]);
+
+        setSummary(summaryRes || {});
+        setMonthlyData(monthlyRes || []);
+        setEvents(eventsRes || []);
+        setMinutes(minutesRes || []);
+      } catch (err) {
+        console.error(err);
+        setError("Gagal memuat dashboard.");
+      } finally {
+      }
+    };
+
+    loadData();
+  }, [refreshKey]);
+
+  const divisionPieData = [
+    { name: "Event Division", value: summary.total_event_divisions ?? 0 },
+    { name: "Internal Division", value: summary.total_internal_divisions ?? 0 }
+  ];
+
+  return (
+    <Box m="30px">
+      {/* Header */}
+      <Box
+        mb={3}
+        display="flex"
+        justifyContent="space-between"
+        alignItems="flex-start"
+        flexWrap="wrap"
+        gap={1}
+      >
+        <Box>
+          <Breadcrumb routeSegments={[{ name: "Dashboard" }]} />
+          <Typography variant="h5" fontWeight={800} mt={1}>
+            Selamat datang 👋
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Ringkasan aktivitas dan data terkini organisasi Anda.
+          </Typography>
+        </Box>
+
+        <IconButton
+          onClick={() => setRefreshKey((k) => k + 1)}
+          title="Refresh data"
+          sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}
+        >
+          <RefreshIcon fontSize="small" />
+        </IconButton>
+      </Box>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Stat Cards */}
+      <Grid2 container spacing={2.5} mb={3}>
+        {buildStatCards(summary).map((card, i) => (
+          <Grid2 size={{ xs: 12, sm: 6, md: 3 }} key={i}>
+            <StatCard {...card} />
+          </Grid2>
+        ))}
+      </Grid2>
+
+      {/* Charts */}
+      <Grid2 container spacing={2.5} mb={3}>
+        {/* Bar chart — Monthly Activity */}
+        <Grid2 size={{ xs: 12, md: 8 }}>
+          <SectionCard
+            title="Aktivitas Bulanan"
+            action={
+              <Chip
+                label="6 Bulan Terakhir"
+                size="small"
+                sx={{ bgcolor: `${COLOR.primary}15`, color: COLOR.primary, fontWeight: 600 }}
+              />
+            }
+          >
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart data={monthlyData} barCategoryGap="30%">
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis
+                  dataKey="month_name"
+                  tick={{ fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar
+                  dataKey="total_minutes"
+                  name="Notulen"
+                  fill={COLOR.success}
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+
+            {/* Legend */}
+            <Box display="flex" gap={2} mt={1}>
+              {[["Notulen", COLOR.success]].map(([label, color]) => (
+                <Box key={label} display="flex" alignItems="center" gap={0.75}>
+                  <Box sx={{ width: 10, height: 10, borderRadius: 1, bgcolor: color }} />
+                  <Typography variant="caption" color="text.secondary">
+                    {label}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </SectionCard>
+        </Grid2>
+
+        {/* Pie chart — Division Composition */}
+        <Grid2 size={{ xs: 12, md: 4 }}>
+          <SectionCard title="Komposisi Divisi">
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={divisionPieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={55}
+                  outerRadius={85}
+                  paddingAngle={4}
+                  dataKey="value"
+                >
+                  {divisionPieData.map((_, i) => (
+                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+
+            <Box display="flex" flexDirection="column" gap={1} mt={0.5}>
+              {divisionPieData.map((d, i) => (
+                <Box key={i} display="flex" justifyContent="space-between" alignItems="center">
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <Box
+                      sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: PIE_COLORS[i] }}
+                    />
+                    <Typography variant="caption" color="text.secondary">
+                      {d.name}
+                    </Typography>
+                  </Box>
+                  <Typography variant="caption" fontWeight={700}>
+                    {d.value}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </SectionCard>
+        </Grid2>
+      </Grid2>
+
+      {/* Recent Lists */}
+      <Grid2 container spacing={2.5} mb={3}>
+        {/* Recent Events */}
+        <Grid2 size={{ xs: 12, md: 6 }}>
+          <SectionCard
+            title="Event Terbaru"
+            action={
+              <Button
+                size="small"
+                endIcon={<ArrowIcon sx={{ fontSize: 12 }} />}
+                sx={{ textTransform: "none", fontWeight: 600 }}
+              >
+                Lihat Semua
+              </Button>
+            }
+          >
+            {events.length === 0 ? (
+              <Box textAlign="center" py={3}>
+                <EventIcon sx={{ fontSize: 40, color: "text.disabled" }} />
+                <Typography variant="body2" color="text.secondary" mt={1}>
+                  Belum ada event
+                </Typography>
+              </Box>
+            ) : (
+              events
+                .slice(0, 5)
+                .map((event) => (
+                  <ListItem
+                    key={event.id}
+                    primary={event.name}
+                    secondary={event.description || "Tidak ada deskripsi"}
+                    chip="Aktif"
+                    chipColor={COLOR.success}
+                  />
+                ))
+            )}
+          </SectionCard>
+        </Grid2>
+
+        {/* Recent Minutes */}
+        <Grid2 size={{ xs: 12, md: 6 }}>
+          <SectionCard
+            title="Notulen Terbaru"
+            action={
+              <Button
+                size="small"
+                endIcon={<ArrowIcon sx={{ fontSize: 12 }} />}
+                sx={{ textTransform: "none", fontWeight: 600 }}
+              >
+                Lihat Semua
+              </Button>
+            }
+          >
+            {minutes.length === 0 ? (
+              <Box textAlign="center" py={3}>
+                <DescriptionIcon sx={{ fontSize: 40, color: "text.disabled" }} />
+                <Typography variant="body2" color="text.secondary" mt={1}>
+                  Belum ada notulen
+                </Typography>
+              </Box>
+            ) : (
+              minutes
+                .slice(0, 5)
+                .map((m) => (
+                  <ListItem
+                    key={m.id}
+                    primary={m.title}
+                    secondary={m.meeting_date || "Tanggal tidak tersedia"}
+                    chip="Rapat"
+                    chipColor={COLOR.info}
+                  />
+                ))
+            )}
+          </SectionCard>
+        </Grid2>
+      </Grid2>
+    </Box>
+  );
+};
+
+export default Dashboard;

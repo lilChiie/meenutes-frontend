@@ -39,6 +39,7 @@
     "react-perfect-scrollbar": "^1.5.8",
     "react-router-dom": "^6.27.0",
     "react-toastify": "^11.0.5",
+    "recharts": "^3.8.1",
     "yup": "^1.4.0"
   },
   "devDependencies": {

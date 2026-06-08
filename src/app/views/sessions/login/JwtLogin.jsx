@@ -1,4 +1,4 @@
-import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { useState } from "react";
@@ -8,12 +8,10 @@ import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Grid from "@mui/material/Grid2";
 import styled from "@mui/material/styles/styled";
-import useTheme from "@mui/material/styles/useTheme";
 import LoadingButton from "@mui/lab/LoadingButton";
 import { Alert } from "@mui/material";
 
 import useAuth from "app/hooks/useAuth";
-import { Paragraph } from "app/components/Typography";
 
 // STYLED COMPONENTS
 const FlexBox = styled(Box)(() => ({
@@ -32,7 +30,8 @@ const StyledRoot = styled("div")(() => ({
   alignItems: "center",
   justifyContent: "center",
   backgroundColor: "#1A2038",
-  minHeight: "100% !important",
+  minHeight: "100vh",
+
   "& .card": {
     maxWidth: 800,
     minHeight: 400,
@@ -41,6 +40,7 @@ const StyledRoot = styled("div")(() => ({
     borderRadius: 12,
     alignItems: "center"
   },
+
   ".img-wrapper": {
     height: "100%",
     minWidth: 320,
@@ -51,43 +51,54 @@ const StyledRoot = styled("div")(() => ({
   }
 }));
 
-// ✅ Pakai userid & password (bukan email)
 const initialValues = {
-  userid: "",
-  password: "",
-  remember: true
+  username: "",
+  password: ""
 };
 
 const validationSchema = Yup.object().shape({
-  userid: Yup.string().required("User ID is required!"),
+  username: Yup.string().required("Username is required!"),
   password: Yup.string().required("Password is required!")
 });
 
 export default function JwtLogin() {
-  const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+
   const { login } = useAuth();
 
   const [loading, setLoading] = useState(false);
-  const [errorinfo, setErrorinfo] = useState("");
-  const [errorshow, setErrorshow] = useState("hidden");
+  const [errorInfo, setErrorInfo] = useState("");
+  const [showError, setShowError] = useState(false);
 
-  const from = location.state?.from || { pathname: "/" };
+  const from = location.state?.from || {
+    pathname: "/"
+  };
 
   const handleFormSubmit = async (values) => {
     setLoading(true);
+    setShowError(false);
+
     try {
-      await login(values.userid, values.password);
-      navigate(from.pathname + (from.search || ""), { replace: true });
-    } catch (e) {
-      console.log(e);
-      setErrorshow("visible");
-      if (e.response?.status === 401) {
-        setErrorinfo(e.response.data.msg || "Incorrect User ID or Password");
-      } else {
-        setErrorinfo("Something went wrong, please try again");
-      }
+      await login(
+        values.username,
+        values.password
+      );
+
+      navigate(
+        from.pathname + (from.search || ""),
+        { replace: true }
+      );
+    } catch (error) {
+      console.error(error);
+
+      setShowError(true);
+
+      setErrorInfo(
+        error?.response?.data?.message ||
+          "Login gagal"
+      );
+    } finally {
       setLoading(false);
     }
   };
@@ -98,31 +109,47 @@ export default function JwtLogin() {
         <Grid container>
           <Grid size={{ sm: 6, xs: 12 }}>
             <div className="img-wrapper">
-              <img src="/assets/images/illustrations/dreamer.svg" width="100%" alt="" />
+              <img
+                src="/assets/images/illustrations/dreamer.svg"
+                width="100%"
+                alt="login"
+              />
             </div>
           </Grid>
 
           <Grid size={{ sm: 6, xs: 12 }}>
             <ContentBox>
               <Formik
-                onSubmit={handleFormSubmit}
                 initialValues={initialValues}
                 validationSchema={validationSchema}
+                onSubmit={handleFormSubmit}
               >
-                {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleBlur,
+                  handleSubmit
+                }) => (
                   <form onSubmit={handleSubmit}>
                     <TextField
                       fullWidth
                       size="small"
-                      type="text"
-                      name="userid"
-                      label="User ID"
+                      name="username"
+                      label="Username"
                       variant="outlined"
-                      onBlur={handleBlur}
-                      value={values.userid}
+                      value={values.username}
                       onChange={handleChange}
-                      helperText={touched.userid && errors.userid}
-                      error={Boolean(errors.userid && touched.userid)}
+                      onBlur={handleBlur}
+                      helperText={
+                        touched.username &&
+                        errors.username
+                      }
+                      error={Boolean(
+                        touched.username &&
+                          errors.username
+                      )}
                       sx={{ mb: 3 }}
                     />
 
@@ -133,27 +160,38 @@ export default function JwtLogin() {
                       type="password"
                       label="Password"
                       variant="outlined"
-                      onBlur={handleBlur}
                       value={values.password}
                       onChange={handleChange}
-                      helperText={touched.password && errors.password}
-                      error={Boolean(errors.password && touched.password)}
-                      sx={{ mb: 1.5 }}
+                      onBlur={handleBlur}
+                      helperText={
+                        touched.password &&
+                        errors.password
+                      }
+                      error={Boolean(
+                        touched.password &&
+                          errors.password
+                      )}
+                      sx={{ mb: 2 }}
                     />
 
                     <LoadingButton
                       type="submit"
+                      variant="contained"
                       color="primary"
                       loading={loading}
-                      variant="contained"
-                      sx={{ my: 2 }}
+                      fullWidth
                     >
                       Login
                     </LoadingButton>
 
-                    <Alert severity="error" sx={{ visibility: errorshow }}>
-                      {errorinfo}
-                    </Alert>
+                    {showError && (
+                      <Alert
+                        severity="error"
+                        sx={{ mt: 2 }}
+                      >
+                        {errorInfo}
+                      </Alert>
+                    )}
                   </form>
                 )}
               </Formik>

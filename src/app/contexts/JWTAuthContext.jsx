@@ -62,17 +62,24 @@ const AuthContext = createContext({
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const login = async (userid, password) => {
-    const payload = { userid: userid, password: password };
-    const data = await loginUser(payload);
+  const login = async (username, password) => {
+    const payload = {
+      username,
+      password
+    };
 
-    console.log("login");
-    console.log(data);
+    const data = await loginUser(payload);
 
     const { access_token, user } = data;
 
     setSession(access_token);
-    dispatch({ type: "LOGIN", payload: { user } });
+
+    dispatch({
+      type: "LOGIN",
+      payload: { user }
+    });
+
+    return data;
   };
 
   const register = async (employee_code, username, password) => {
@@ -87,10 +94,15 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: "REGISTER", payload: { user } });
   };
 
-  const logout = () => {
-    setSession(null);
-    dispatch({ type: "LOGOUT" });
-  };
+const logout = () => {
+  setSession(null);
+
+  dispatch({
+    type: "LOGOUT"
+  });
+
+  window.location.href = "/session/signin";
+};
 
   useEffect(() => {
     (async () => {
@@ -99,9 +111,9 @@ export const AuthProvider = ({ children }) => {
 
         if (accessToken && isValidToken(accessToken)) {
           setSession(accessToken);
-          const response = await axios.get("http://localhost:5000/auth/profile");
+          const response = await axios.get("http://localhost:5000/users/profile");
 
-          const { user } = response.data;
+          const user  = response.data;
           console.log("response:");
           console.log(response);
 
