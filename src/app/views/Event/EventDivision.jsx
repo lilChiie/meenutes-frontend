@@ -50,7 +50,7 @@ const formatDate = (dateStr) => {
   const d = new Date(normalized);
   return isNaN(d)
     ? dateStr
-    : d.toLocaleDateString("id-ID", {
+    : d.toLocaleDateString("en-US", {
         day: "numeric",
         month: "long",
         year: "numeric"
@@ -105,7 +105,7 @@ const EventDivision = () => {
         setMinutes(minutesRes || []);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat data. Pastikan server berjalan.");
+        setError("Failed to load data. Make sure the server is running.");
       } finally {
         setLoading(false);
       }
@@ -130,7 +130,7 @@ const EventDivision = () => {
     const trimmed = editName.trim();
 
     if (!trimmed) {
-      setEditError("Nama divisi tidak boleh kosong.");
+      setEditError("Division name cannot be empty.");
       return;
     }
 
@@ -145,11 +145,11 @@ const EventDivision = () => {
       await updateEventDivision(divisionId, { name: trimmed });
       setDivision((prev) => ({ ...prev, name: trimmed }));
       setIsEditing(false);
-      showToast(`Nama divisi berhasil diubah menjadi "${trimmed}"`);
+      showToast(`Division name successfully changed to "${trimmed}"`);
     } catch (err) {
       console.error(err);
-      setEditError("Gagal menyimpan. Coba lagi.");
-      showToast("Gagal menyimpan perubahan. Coba lagi.", "error");
+      setEditError("Failed to save. Try again.");
+      showToast("Failed to save changes. Try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -167,7 +167,7 @@ const EventDivision = () => {
       <Box display="flex" flexDirection="column" alignItems="center" mt={10} gap={2}>
         <CircularProgress />
         <Typography color="text.secondary" variant="body2">
-          Memuat data divisi…
+          Loading division data...
         </Typography>
       </Box>
     );
@@ -229,7 +229,7 @@ const EventDivision = () => {
                   ) : null
                 }}
               />
-              <Tooltip title="Simpan (Enter)">
+              <Tooltip title="Save (Enter)">
                 <span>
                   <IconButton
                     color="primary"
@@ -242,7 +242,7 @@ const EventDivision = () => {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Batal (Esc)">
+              <Tooltip title="Cancel (Esc)">
                 <span>
                   <IconButton
                     onClick={handleEditCancel}
@@ -258,9 +258,9 @@ const EventDivision = () => {
           ) : (
             <Box display="flex" alignItems="center" gap={1}>
               <Typography variant="h4" fontWeight={700}>
-                Divisi {division?.name}
+                Division {division?.name}
               </Typography>
-              <Tooltip title="Edit nama divisi">
+              <Tooltip title="Edit division name">
                 <IconButton size="small" onClick={handleEditStart}>
                   <Icon sx={{ fontSize: 20 }}>edit</Icon>
                 </IconButton>
@@ -269,7 +269,7 @@ const EventDivision = () => {
           )}
 
           <Typography color="text.secondary" mt={0.5}>
-            Kelola semua notulen rapat divisi {division?.name}
+            Manage all meeting minutes for division {division?.name}
           </Typography>
         </Box>
 
@@ -279,7 +279,7 @@ const EventDivision = () => {
           sx={{ borderRadius: "10px" }}
           onClick={() => navigate(`/events/${eventId}/divisions/${divisionId}/minutes/create`)}
         >
-          Tambah Notulen
+          Add Minutes
         </Button>
       </Box>
 
@@ -291,7 +291,7 @@ const EventDivision = () => {
               <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                    Total Notulen
+                    Total Minutes
                   </Typography>
                   <Typography variant="h3" fontWeight={700} sx={{ color: "#6366f1" }}>
                     {minutes.length}
@@ -320,7 +320,7 @@ const EventDivision = () => {
           <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3 }}>
             <CardContent>
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                Divisi
+                Division
               </Typography>
               <Typography variant="h6" fontWeight={700} noWrap mt={0.5}>
                 {division?.name}
@@ -331,12 +331,12 @@ const EventDivision = () => {
       </Grid>
 
       {/* Tabel Notulen */}
-      <MainCard title="Daftar Notulen">
+      <MainCard title="Minutes List">
         {minutes.length === 0 ? (
           <Box textAlign="center" py={5}>
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>description</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada notulen untuk divisi ini
+              No minutes for this division yet
             </Typography>
             <Button
               variant="outlined"
@@ -344,7 +344,7 @@ const EventDivision = () => {
               sx={{ mt: 2, borderRadius: "10px" }}
               onClick={() => navigate(`/events/${eventId}/divisions/${divisionId}/minutes/create`)}
             >
-              Tambah Notulen Pertama
+              Add First Minutes
             </Button>
           </Box>
         ) : (
@@ -359,10 +359,10 @@ const EventDivision = () => {
                   <TableCell width={50} sx={{ fontWeight: 700 }}>
                     No
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Judul Notulen</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tanggal Rapat</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Minutes Title</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Meeting Date</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>
-                    Aksi
+                    Action
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -394,7 +394,7 @@ const EventDivision = () => {
                         sx={{ borderRadius: "8px" }}
                         onClick={() => navigate(`/minutes/${item.id}`)}
                       >
-                        Lihat
+                        View
                       </Button>
                     </TableCell>
                   </TableRow>

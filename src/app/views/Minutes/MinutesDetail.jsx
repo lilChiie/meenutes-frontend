@@ -146,7 +146,7 @@ const MinutesDetail = () => {
     const fetchDetail = async () => {
       try {
         const id = params.minuteId || params.id;
-        if (!id) throw new Error("ID notulen tidak ditemukan di URL");
+        if (!id) throw new Error("Minutes ID not found in URL");
 
         const data = await getMinuteById(id);
         setMinuteDetail(data);
@@ -155,7 +155,7 @@ const MinutesDetail = () => {
         if (data.transcript) setTranscript(data.transcript);
         if (data.summary) setSummary(data.summary);
       } catch (err) {
-        const msg = err?.response?.data?.message || err.message || "Gagal memuat detail notulen";
+        const msg = err?.response?.data?.message || err.message || "Failed to load minutes details";
         setDetailError(msg);
         errors(msg);
       } finally {
@@ -172,7 +172,7 @@ const MinutesDetail = () => {
   useEffect(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      const msg = "Speech Recognition tidak didukung browser ini. Gunakan Chrome atau Edge.";
+      const msg = "Speech Recognition is not supported by this browser. Use Chrome or Edge.";
       setSpeechError(msg);
       warnings(msg);
     }
@@ -213,11 +213,11 @@ const MinutesDetail = () => {
     const trimmedTitle = editTitle.trim();
 
     if (!trimmedTitle) {
-      setEditInfoError("Judul tidak boleh kosong.");
+      setEditInfoError("Title cannot be empty.");
       return;
     }
     if (!editDate) {
-      setEditInfoError("Tanggal tidak boleh kosong.");
+      setEditInfoError("Date cannot be empty.");
       return;
     }
 
@@ -238,9 +238,9 @@ const MinutesDetail = () => {
       });
       setMinuteDetail((prev) => ({ ...prev, title: trimmedTitle, meeting_date: editDate }));
       setIsEditingInfo(false);
-      success("Informasi notulen berhasil diperbarui.");
+      success("Minutes info updated successfully.");
     } catch (err) {
-      const msg = err?.response?.data?.message || err.message || "Gagal menyimpan perubahan.";
+      const msg = err?.response?.data?.message || err.message || "Failed to save changes.";
       setEditInfoError(msg);
       errors(msg);
     } finally {
@@ -282,7 +282,7 @@ const MinutesDetail = () => {
     rec.onerror = (e) => {
       console.error("speech error:", e.error);
       if (e.error === "not-allowed") {
-        errors("Izin mikrofon ditolak");
+        errors("Microphone permission denied");
         isRecordingRef.current = false;
         setIsRecording(false);
       }
@@ -313,7 +313,7 @@ const MinutesDetail = () => {
     setSpeechError("");
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      errors("Speech Recognition tidak didukung. Gunakan Chrome atau Edge.");
+      errors("Speech Recognition is not supported. Use Chrome or Edge.");
       return;
     }
     if (recognitionRef.current) {
@@ -329,7 +329,7 @@ const MinutesDetail = () => {
       rec.start();
     } catch (e) {
       console.error("start failed:", e);
-      errors("Gagal memulai rekaman");
+      errors("Failed to start recording");
     }
   };
 
@@ -362,7 +362,7 @@ const MinutesDetail = () => {
   // ── Summarize ────────────────────────────────────────────────────────────────
   const handleSummarize = async () => {
     if (!transcript.trim()) {
-      const msg = "Belum ada transkripsi untuk diringkas.";
+      const msg = "No transcription to summarize yet.";
       setSummaryError(msg);
       errors(msg);
       return;
@@ -380,9 +380,9 @@ const MinutesDetail = () => {
           console.error("Failed to save summary to DB:", e);
         }
       }
-      success("Summary berhasil dibuat!");
+      success("Summary generated successfully!");
     } catch (err) {
-      const msg = err.message || "Gagal membuat summary.";
+      const msg = err.message || "Failed to generate summary.";
       setSummaryError(msg);
       errors(msg);
     } finally {
@@ -396,11 +396,11 @@ const MinutesDetail = () => {
     setIsDeleting(true);
     try {
       await deleteMinutes(minutesIdRef.current);
-      success("Notulen berhasil dihapus.");
+      success("Minutes deleted successfully.");
       setDeleteDialogOpen(false);
       navigate(-1);
     } catch (err) {
-      const msg = err?.response?.data?.message || err.message || "Gagal menghapus notulen.";
+      const msg = err?.response?.data?.message || err.message || "Failed to delete minutes.";
       errors(msg);
     } finally {
       setIsDeleting(false);
@@ -420,10 +420,10 @@ const MinutesDetail = () => {
           sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
         >
           <ArrowBackIcon fontSize="small" />
-          Kembali
+          Back
         </Link>
         <Typography color="text.primary" fontSize="0.875rem">
-          Detail Notulen
+          Minutes Details
         </Typography>
       </Breadcrumbs>
 
@@ -440,7 +440,7 @@ const MinutesDetail = () => {
       >
         <Box>
           <Typography variant="h5" fontWeight={700}>
-            Detail Notulen
+            Minutes Details
           </Typography>
           <Chip
             label={context.label}
@@ -459,7 +459,7 @@ const MinutesDetail = () => {
             onClick={() => setDeleteDialogOpen(true)}
             disabled={isDeleting}
           >
-            Hapus Notulen
+            Delete Minutes
           </Button>
         )}
       </Box>
@@ -476,7 +476,7 @@ const MinutesDetail = () => {
             }}
           >
             <Typography variant="h6" fontWeight={600}>
-              Informasi Notulen
+              Minutes Info
             </Typography>
 
             {/* Tombol edit / simpan / batal */}
@@ -484,7 +484,7 @@ const MinutesDetail = () => {
               <Box display="flex" gap={0.5}>
                 {isEditingInfo ? (
                   <>
-                    <Tooltip title="Simpan">
+                    <Tooltip title="Save">
                       <span>
                         <IconButton
                           size="small"
@@ -500,7 +500,7 @@ const MinutesDetail = () => {
                         </IconButton>
                       </span>
                     </Tooltip>
-                    <Tooltip title="Batal">
+                    <Tooltip title="Cancel">
                       <span>
                         <IconButton
                           size="small"
@@ -513,7 +513,7 @@ const MinutesDetail = () => {
                     </Tooltip>
                   </>
                 ) : (
-                  <Tooltip title="Edit judul & tanggal">
+                  <Tooltip title="Edit title & date">
                     <IconButton size="small" onClick={handleEditInfoStart}>
                       <EditIcon fontSize="small" />
                     </IconButton>
@@ -527,7 +527,7 @@ const MinutesDetail = () => {
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, py: 2 }}>
               <CircularProgress size={20} />
               <Typography variant="body2" color="text.secondary">
-                Memuat detail notulen...
+                Loading minutes details...
               </Typography>
             </Box>
           ) : detailError ? (
@@ -539,7 +539,7 @@ const MinutesDetail = () => {
                 <BadgeIcon fontSize="small" sx={{ color: theme.palette.text.secondary, mt: 0.3 }} />
                 <Box flex={1}>
                   <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                    Judul Notulen
+                    Minutes Title
                   </Typography>
                   {isEditingInfo ? (
                     <TextField
@@ -571,7 +571,7 @@ const MinutesDetail = () => {
                 />
                 <Box flex={1}>
                   <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                    Tanggal Meeting
+                    Meeting Date
                   </Typography>
                   {isEditingInfo ? (
                     <TextField
@@ -592,7 +592,7 @@ const MinutesDetail = () => {
                           minuteDetail.meeting_date.includes(" ")
                           ? minuteDetail.meeting_date
                           : `${minuteDetail.meeting_date}T00:00`
-                      ).toLocaleDateString("id-ID", {
+                      ).toLocaleDateString("en-US", {
                         weekday: "long",
                         year: "numeric",
                         month: "long",
@@ -638,7 +638,7 @@ const MinutesDetail = () => {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <TranscribeIcon sx={{ color: theme.palette.text.secondary }} />
               <Typography variant="h6" fontWeight={600}>
-                Transkripsi Meeting
+                Meeting Transcription
               </Typography>
             </Box>
             <FormControlLabel
@@ -657,8 +657,7 @@ const MinutesDetail = () => {
 
           {!useSpeechToText && (
             <Alert severity="info" sx={{ mb: 2 }}>
-              Speech-to-Text dinonaktifkan. Anda bisa mengetik atau paste teks transkripsi secara
-              manual.
+              Speech-to-Text disabled. You can type or paste the transcription text manually.
             </Alert>
           )}
 
@@ -671,7 +670,7 @@ const MinutesDetail = () => {
                   startIcon={<MicIcon />}
                   onClick={startRecording}
                 >
-                  Mulai Rekam
+                  Start Record
                 </Button>
               ) : (
                 <Button
@@ -680,14 +679,14 @@ const MinutesDetail = () => {
                   startIcon={<MicOffIcon />}
                   onClick={handleStopRecording}
                 >
-                  Stop Rekam
+                  Stop Record
                 </Button>
               )}
               <FormControl size="small" sx={{ minWidth: 200 }}>
-                <InputLabel>Bahasa</InputLabel>
+                <InputLabel>Language</InputLabel>
                 <Select
                   value={selectedLanguage}
-                  label="Bahasa"
+                  label="Language"
                   onChange={handleLanguageChange}
                   disabled={isRecording}
                 >
@@ -705,15 +704,15 @@ const MinutesDetail = () => {
             <Alert severity="success" sx={{ mb: 2 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <MicIcon />
-                Sedang merekam... ({languageOptions.find((l) => l.code === selectedLanguage)?.label}
+                Recording... ({languageOptions.find((l) => l.code === selectedLanguage)?.label}
                 )
                 {!minutesIdRef.current &&
-                  " · Simpan notulen agar transkripsi tersimpan ke database"}
+                  " · Save minutes to save transcription to the database"}
               </Box>
             </Alert>
           ) : (
             <Alert severity="info" icon={<EditIcon />} sx={{ mb: 2 }}>
-              Anda bisa mengetik atau paste teks langsung di editor di bawah ini.
+              You can type or paste text directly in the editor below.
             </Alert>
           )}
 
@@ -731,7 +730,7 @@ const MinutesDetail = () => {
               multiline
               fullWidth
               variant="standard"
-              placeholder="Belum ada transkripsi. Klik 'Mulai Rekam' atau ketik/paste teks di sini."
+              placeholder="No transcription yet. Click 'Start Record' or type/paste text here."
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               InputProps={{
@@ -759,7 +758,7 @@ const MinutesDetail = () => {
               onClick={handleSummarize}
               disabled={!transcript.trim() || isSummarizing}
             >
-              {isSummarizing ? "Membuat Summary..." : "Buat Summary (Gemini)"}
+              {isSummarizing ? "Generating Summary..." : "Generate Summary (Gemini)"}
             </Button>
             <Button
               variant="outlined"
@@ -773,7 +772,7 @@ const MinutesDetail = () => {
               }}
               disabled={!transcript && !interimTranscript}
             >
-              Hapus Transkripsi
+              Delete Transcription
             </Button>
           </Box>
         </CardContent>
@@ -786,7 +785,7 @@ const MinutesDetail = () => {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
               <AutoAwesomeIcon sx={{ color: theme.palette.secondary.main }} />
               <Typography variant="h6" fontWeight={600}>
-                Summary AI (Gemini 2.5 Flash)
+                AI Summary (Gemini 2.5 Flash)
               </Typography>
             </Box>
 
@@ -802,7 +801,7 @@ const MinutesDetail = () => {
               >
                 <CircularProgress />
                 <Typography variant="body2" color="text.secondary">
-                  Menganalisis transkripsi dan membuat summary...
+                  Analyzing transcription and generating summary...
                 </Typography>
               </Box>
             )}
@@ -825,7 +824,7 @@ const MinutesDetail = () => {
                   </Typography>
                 </Paper>
                 <Alert severity="info" sx={{ mt: 2 }}>
-                  Summary ini sudah otomatis tersimpan ke database.
+                  This summary is automatically saved to the database.
                 </Alert>
               </>
             )}
@@ -842,10 +841,10 @@ const MinutesDetail = () => {
       >
         <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <WarningAmberIcon color="error" />
-          Hapus Notulen
+          Delete Minutes
         </DialogTitle>
         <DialogContent>
-          <DialogContentText>Apakah Anda yakin ingin menghapus notulen ini?</DialogContentText>
+          <DialogContentText>Are you sure you want to delete these minutes?</DialogContentText>
           {minuteDetail && (
             <Paper
               variant="outlined"
@@ -865,7 +864,7 @@ const MinutesDetail = () => {
                   minuteDetail.meeting_date.includes("T") || minuteDetail.meeting_date.includes(" ")
                     ? minuteDetail.meeting_date
                     : `${minuteDetail.meeting_date}T00:00`
-                ).toLocaleDateString("id-ID", {
+                ).toLocaleDateString("en-US", {
                   weekday: "long",
                   year: "numeric",
                   month: "long",
@@ -876,8 +875,7 @@ const MinutesDetail = () => {
           )}
           <Alert severity="error" sx={{ mt: 2 }} icon={false}>
             <Typography variant="caption">
-              Tindakan ini <strong>tidak dapat dibatalkan</strong>. Transkripsi dan summary yang
-              tersimpan juga akan ikut terhapus.
+              This action <strong>cannot be undone</strong>. Saved transcript and summary will also be deleted.
             </Typography>
           </Alert>
         </DialogContent>
@@ -888,7 +886,7 @@ const MinutesDetail = () => {
             variant="outlined"
             color="inherit"
           >
-            Batal
+            Cancel
           </Button>
           <Button
             onClick={handleDeleteMinutes}
@@ -897,7 +895,7 @@ const MinutesDetail = () => {
             color="error"
             startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
           >
-            {isDeleting ? "Menghapus..." : "Ya, Hapus"}
+            {isDeleting ? "Deleting..." : "Yes, Delete"}
           </Button>
         </DialogActions>
       </Dialog>

@@ -113,22 +113,22 @@ const AddMeetingMinutes = () => {
 
   const handleSave = async () => {
     if (!title.trim()) {
-      errors("Judul wajib diisi");
+      errors("Title is required");
       return;
     }
     if (!meetingDate) {
-      errors("Tanggal meeting wajib diisi");
+      errors("Meeting date is required");
       return;
     }
     if (minutesId) {
-      errors("Notulen sudah disimpan, lanjutkan rekam atau buat summary.");
+      errors("Minutes already saved, continue recording or generate a summary.");
       return;
     }
 
     // Pastikan user sudah login dan punya id
     const createdBy = user?.id ?? user?.user_id ?? null;
     if (!createdBy) {
-      errors("Sesi login tidak ditemukan, silakan login ulang.");
+      errors("Login session not found, please log in again.");
       return;
     }
 
@@ -146,9 +146,9 @@ const AddMeetingMinutes = () => {
       const newId = res.id;
       setMinutesId(newId);
       minutesIdRef.current = newId;
-      success("Notulen berhasil disimpan! Sekarang bisa mulai rekam atau buat summary.");
+      success("Minutes saved successfully! You can now start recording or generating the summary.");
     } catch (err) {
-      errors(err?.response?.data?.message || "Gagal menyimpan notulen");
+      errors(err?.response?.data?.message || "Failed to save minutes");
     } finally {
       setIsSaving(false);
     }
@@ -166,17 +166,17 @@ const AddMeetingMinutes = () => {
           sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
         >
           <ArrowBackIcon fontSize="small" />
-          Kembali
+          Back
         </Link>
         <Typography color="text.primary" fontSize="0.875rem">
-          Tambah Notulen
+          Add Minutes
         </Typography>
       </Breadcrumbs>
 
       {/* Page title */}
       <Box sx={{ mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>
-          Tambah Notulen
+          Add Minutes
         </Typography>
         <Chip
           label={context.label}
@@ -190,12 +190,12 @@ const AddMeetingMinutes = () => {
       <Card elevation={2} sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-            Informasi Notulen
+            Minutes Info
           </Typography>
           <Stack spacing={2}>
             <TextField
-              label="Judul Notulen"
-              placeholder="contoh: Rapat Koordinasi Tim Q2"
+              label="Minutes Title"
+              placeholder="e.g. Q2 Team Coordination Meeting"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               fullWidth
@@ -203,7 +203,7 @@ const AddMeetingMinutes = () => {
               disabled={!!minutesId}
             />
             <TextField
-              label="Tanggal Meeting"
+              label="Meeting Date"
               type="date"
               value={meetingDate}
               onChange={(e) => setMeetingDate(e.target.value)}
@@ -226,7 +226,7 @@ const AddMeetingMinutes = () => {
           >
             {minutesId && (
               <Chip
-                label={`Tersimpan · ID #${minutesId}`}
+                label={`Saved · ID #${minutesId}`}
                 color="success"
                 size="small"
                 icon={<CheckCircleIcon />}
@@ -240,7 +240,7 @@ const AddMeetingMinutes = () => {
               onClick={handleSave}
               disabled={isSaving || !!minutesId}
             >
-              {isSaving ? "Menyimpan..." : minutesId ? "Sudah Disimpan" : "Simpan Notulen"}
+              {isSaving ? "Saving..." : minutesId ? "Saved" : "Save Minutes"}
             </Button>
           </Box>
         </CardContent>

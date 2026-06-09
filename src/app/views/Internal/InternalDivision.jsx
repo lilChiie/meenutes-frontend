@@ -45,7 +45,7 @@ const formatDate = (dateStr) => {
   const d = new Date(normalized);
   return isNaN(d)
     ? dateStr
-    : d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    : d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 };
 
 const InternalDivision = () => {
@@ -87,7 +87,7 @@ const InternalDivision = () => {
         setMinutes(minutesRes || []);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat data. Pastikan server berjalan.");
+        setError("Failed to load data. Make sure the server is running.");
       } finally {
         setLoading(false);
       }
@@ -110,7 +110,7 @@ const InternalDivision = () => {
     const trimmed = editName.trim();
 
     if (!trimmed) {
-      setEditError("Nama divisi tidak boleh kosong.");
+      setEditError("Division name cannot be empty.");
       return;
     }
 
@@ -125,11 +125,11 @@ const InternalDivision = () => {
       await updateInternalDivision(divisionId, { name: trimmed });
       setDivision((prev) => ({ ...prev, name: trimmed }));
       setIsEditing(false);
-      showToast(`Nama divisi berhasil diubah menjadi "${trimmed}"`); // ← tambah
+      showToast(`Division name successfully changed to "${trimmed}"`); // ← tambah
     } catch (err) {
       console.error(err);
-      setEditError("Gagal menyimpan. Coba lagi.");
-      showToast("Gagal menyimpan perubahan. Coba lagi.", "error"); // ← tambah
+      setEditError("Failed to save. Try again.");
+      showToast("Failed to save changes. Try again.", "error"); // ← tambah
     } finally {
       setSaving(false);
     }
@@ -145,7 +145,7 @@ const InternalDivision = () => {
       <Box display="flex" flexDirection="column" alignItems="center" mt={10} gap={2}>
         <CircularProgress />
         <Typography color="text.secondary" variant="body2">
-          Memuat data divisi…
+          Loading division data...
         </Typography>
       </Box>
     );
@@ -201,7 +201,7 @@ const InternalDivision = () => {
                   ) : null
                 }}
               />
-              <Tooltip title="Simpan (Enter)">
+              <Tooltip title="Save (Enter)">
                 <span>
                   <IconButton
                     color="primary"
@@ -214,7 +214,7 @@ const InternalDivision = () => {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Batal (Esc)">
+              <Tooltip title="Cancel (Esc)">
                 <span>
                   <IconButton
                     onClick={handleEditCancel}
@@ -230,9 +230,9 @@ const InternalDivision = () => {
           ) : (
             <Box display="flex" alignItems="center" gap={1}>
               <Typography variant="h4" fontWeight={700}>
-                Divisi {division?.name}
+                Division {division?.name}
               </Typography>
-              <Tooltip title="Edit nama divisi">
+              <Tooltip title="Edit division name">
                 <IconButton size="small" onClick={handleEditStart}>
                   <Icon sx={{ fontSize: 20 }}>edit</Icon>
                 </IconButton>
@@ -241,7 +241,7 @@ const InternalDivision = () => {
           )}
 
           <Typography color="text.secondary" mt={0.5}>
-            Kelola semua notulen rapat internal divisi {division?.name}
+            Manage all internal meeting minutes for division {division?.name}
           </Typography>
         </Box>
 
@@ -251,7 +251,7 @@ const InternalDivision = () => {
           sx={{ borderRadius: "10px" }}
           onClick={() => navigate(`/internal/divisions/${divisionId}/minutes/create`)}
         >
-          Tambah Notulen
+          Add Minutes
         </Button>
       </Box>
 
@@ -263,7 +263,7 @@ const InternalDivision = () => {
               <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                    Total Notulen
+                    Total Minutes
                   </Typography>
                   <Typography variant="h3" fontWeight={700} sx={{ color: "#6366f1" }}>
                     {minutes.length}
@@ -279,7 +279,7 @@ const InternalDivision = () => {
           <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3 }}>
             <CardContent>
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                Divisi
+                Division
               </Typography>
               <Typography variant="h6" fontWeight={700} noWrap mt={0.5}>
                 {division?.name}
@@ -290,12 +290,12 @@ const InternalDivision = () => {
       </Grid>
 
       {/* Tabel Notulen */}
-      <MainCard title="Daftar Notulen">
+      <MainCard title="Minutes List">
         {minutes.length === 0 ? (
           <Box textAlign="center" py={5}>
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>description</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada notulen untuk divisi ini
+              No minutes for this division yet
             </Typography>
             <Button
               variant="outlined"
@@ -303,7 +303,7 @@ const InternalDivision = () => {
               sx={{ mt: 2, borderRadius: "10px" }}
               onClick={() => navigate(`/internal/divisions/${divisionId}/minutes/create`)}
             >
-              Tambah Notulen Pertama
+              Add First Minutes
             </Button>
           </Box>
         ) : (
@@ -318,10 +318,10 @@ const InternalDivision = () => {
                   <TableCell width={50} sx={{ fontWeight: 700 }}>
                     No
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Judul Notulen</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tanggal Rapat</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Minutes Title</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Meeting Date</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>
-                    Aksi
+                    Action
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -347,9 +347,9 @@ const InternalDivision = () => {
                         size="small"
                         variant="outlined"
                         sx={{ borderRadius: "8px" }}
-                        onClick={() => navigate(`/internal/minutes/${item.id}`)}
+                        onClick={() => navigate(`/minutes/${item.id}`)}
                       >
-                        Lihat
+                        View
                       </Button>
                     </TableCell>
                   </TableRow>

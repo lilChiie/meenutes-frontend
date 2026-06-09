@@ -72,7 +72,7 @@ const formatDate = (dateStr) => {
   const d = new Date(normalized);
   return isNaN(d)
     ? dateStr
-    : d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    : d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ const Internal = () => {
         setMinutes(minutesRes || []);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat data. Pastikan server berjalan.");
+        setError("Failed to load data. Make sure the server is running.");
       } finally {
         setLoading(false);
       }
@@ -139,7 +139,7 @@ const Internal = () => {
 
   const handleSaveDivision = async () => {
     if (!divName.trim()) {
-      setDivError("Nama divisi wajib diisi");
+      setDivError("Division name is required");
       return;
     }
     try {
@@ -150,11 +150,11 @@ const Internal = () => {
       });
       setDivisions((prev) => [...prev, { id: created.id, name: divName.trim() }]);
       setOpenDialog(false);
-      showToast(`Divisi "${divName.trim()}" berhasil ditambahkan.`); // ← tambah
+      showToast(`Division "${divName.trim()}" successfully added.`); // ← tambah
     } catch (err) {
       console.error(err);
-      setDivError("Gagal menyimpan divisi. Coba lagi.");
-      showToast("Gagal menyimpan divisi. Coba lagi.", "error"); // ← tambah
+      setDivError("Failed to save division. Try again.");
+      showToast("Failed to save division. Try again.", "error"); // ← tambah
     } finally {
       setSaving(false);
     }
@@ -167,7 +167,7 @@ const Internal = () => {
       <Box display="flex" flexDirection="column" alignItems="center" mt={10} gap={2}>
         <CircularProgress />
         <Typography color="text.secondary" variant="body2">
-          Memuat data internal…
+          Loading internal data...
         </Typography>
       </Box>
     );
@@ -192,10 +192,10 @@ const Internal = () => {
       >
         <Box>
           <Typography variant="h4" fontWeight={700}>
-            Rapat Internal
+            Internal Meetings
           </Typography>
           <Typography color="text.secondary" mt={0.5}>
-            Kelola notulen dan divisi untuk rapat internal himpunan
+            Manage minutes and divisions for organization internal meetings
           </Typography>
         </Box>
 
@@ -206,7 +206,7 @@ const Internal = () => {
             onClick={handleOpenDialog}
             sx={{ borderRadius: "10px" }}
           >
-            Tambah Divisi
+            Add Division
           </Button>
           <Button
             variant="contained"
@@ -214,7 +214,7 @@ const Internal = () => {
             onClick={() => navigate("/internal/minutes/create")}
             sx={{ borderRadius: "10px" }}
           >
-            Tambah Notulen
+            Add Minutes
           </Button>
         </Box>
       </Box>
@@ -233,7 +233,7 @@ const Internal = () => {
               <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                    Total Notulen Internal
+                    Total Internal Minutes
                   </Typography>
                   <Typography variant="h3" fontWeight={700} sx={{ color: "#6366f1" }}>
                     {minutes.length}
@@ -251,7 +251,7 @@ const Internal = () => {
               <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Box>
                   <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                    Total Divisi Internal
+                    Total Internal Divisions
                   </Typography>
                   <Typography variant="h3" fontWeight={700} sx={{ color: "#10b981" }}>
                     {divisions.length}
@@ -265,12 +265,12 @@ const Internal = () => {
       </Grid>
 
       {/* Tabel Notulen Internal */}
-      <MainCard title="Notulen Internal">
+      <MainCard title="Internal Minutes">
         {minutes.length === 0 ? (
           <Box textAlign="center" py={5}>
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>description</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada notulen internal
+              No internal minutes yet
             </Typography>
             <Button
               variant="outlined"
@@ -278,7 +278,7 @@ const Internal = () => {
               sx={{ mt: 2, borderRadius: "10px" }}
               onClick={() => navigate("/internal/minutes/create")}
             >
-              Tambah Notulen Pertama
+              Add First Minutes
             </Button>
           </Box>
         ) : (
@@ -293,10 +293,10 @@ const Internal = () => {
                   <TableCell width={50} sx={{ fontWeight: 700 }}>
                     No
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Judul Notulen</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tanggal Rapat</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Minutes Title</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Meeting Date</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>
-                    Aksi
+                    Action
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -324,7 +324,7 @@ const Internal = () => {
                         sx={{ borderRadius: "8px" }}
                         onClick={() => navigate(`/minutes/${m.id}`)}
                       >
-                        Lihat
+                        View
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -339,10 +339,10 @@ const Internal = () => {
       <Box sx={{ mt: 4 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Typography variant="h5" fontWeight={700}>
-            Divisi Internal
+            Internal Divisions
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {divisions.length} divisi
+            {divisions.length} divisions
           </Typography>
         </Box>
 
@@ -354,7 +354,7 @@ const Internal = () => {
           >
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>groups</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada divisi internal
+              No internal divisions yet
             </Typography>
             <Button
               variant="outlined"
@@ -362,7 +362,7 @@ const Internal = () => {
               sx={{ mt: 2, borderRadius: "10px" }}
               onClick={handleOpenDialog}
             >
-              Tambah Divisi Pertama
+              Add First Division
             </Button>
           </Box>
         ) : (
@@ -384,7 +384,7 @@ const Internal = () => {
                         {division.name}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Klik untuk lihat notulen
+                        Click to view minutes
                       </Typography>
                     </CardContent>
                   </DivisionCard>
@@ -403,10 +403,10 @@ const Internal = () => {
         maxWidth="xs"
         PaperProps={{ sx: { borderRadius: "16px" } }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>Tambah Divisi Internal</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Add Internal Division</DialogTitle>
         <DialogContent sx={{ pt: "12px !important" }}>
           <TextField
-            label="Nama Divisi"
+            label="Division Name"
             fullWidth
             autoFocus
             value={divName}
@@ -416,7 +416,7 @@ const Internal = () => {
             }}
             error={!!divError}
             helperText={divError}
-            placeholder="cth: Sekretaris, Bendahara, Humas…"
+            placeholder="e.g. Secretary, Treasurer, PR…"
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
@@ -425,7 +425,7 @@ const Internal = () => {
             disabled={saving}
             sx={{ borderRadius: "8px" }}
           >
-            Batal
+            Cancel
           </Button>
           <Button
             variant="contained"
@@ -433,7 +433,7 @@ const Internal = () => {
             disabled={saving}
             sx={{ borderRadius: "8px", px: 3 }}
           >
-            {saving ? "Menyimpan…" : "Simpan"}
+            {saving ? "Saving…" : "Save"}
           </Button>
         </DialogActions>
       </Dialog>

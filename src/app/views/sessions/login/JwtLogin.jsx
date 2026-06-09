@@ -96,7 +96,7 @@ export default function JwtLogin() {
 
       setErrorInfo(
         error?.response?.data?.message ||
-          "Login gagal"
+          "Login failed"
       );
     } finally {
       setLoading(false);

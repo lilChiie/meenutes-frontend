@@ -72,7 +72,7 @@ const formatDate = (dateStr) => {
   const normalized = dateStr.includes("T") || dateStr.includes(" ") ? dateStr : `${dateStr}T00:00`;
   const d = new Date(normalized);
   if (isNaN(d)) return dateStr;
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 };
 
 const toInputDate = (dateStr) => {
@@ -138,7 +138,7 @@ const EventDetail = () => {
         setMinutes(minutesRes || []);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat data. Pastikan server berjalan.");
+        setError("Failed to load data. Make sure the server is running.");
       } finally {
         setLoading(false);
       }
@@ -156,7 +156,7 @@ const EventDetail = () => {
 
   const handleSaveDivision = async () => {
     if (!divName.trim()) {
-      setDivError("Nama divisi wajib diisi");
+      setDivError("Division name is required");
       return;
     }
     try {
@@ -167,11 +167,11 @@ const EventDetail = () => {
         { id: created.id, name: divName.trim(), event_id: Number(id) }
       ]);
       setOpenDialog(false);
-      showToast(`Divisi "${divName.trim()}" berhasil ditambahkan.`);
+      showToast(`Division "${divName.trim()}" successfully added.`);
     } catch (err) {
       console.error(err);
-      setDivError("Gagal menyimpan divisi. Coba lagi.");
-      showToast("Gagal menyimpan divisi. Coba lagi.", "error");
+      setDivError("Failed to save division. Try again.");
+      showToast("Failed to save division. Try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -196,7 +196,7 @@ const EventDetail = () => {
     const trimmedDesc = editDescription.trim();
 
     if (!trimmedName) {
-      setEditError("Nama event tidak boleh kosong.");
+      setEditError("Event name cannot be empty.");
       return;
     }
 
@@ -225,11 +225,11 @@ const EventDetail = () => {
         event_date: editDate || null
       }));
       setIsEditing(false);
-      showToast("Event berhasil diperbarui.");
+      showToast("Event successfully updated.");
     } catch (err) {
       console.error(err);
-      setEditError("Gagal menyimpan. Coba lagi.");
-      showToast("Gagal menyimpan perubahan. Coba lagi.", "error");
+      setEditError("Failed to save. Try again.");
+      showToast("Failed to save changes. Try again.", "error");
     } finally {
       setEditSaving(false);
     }
@@ -242,7 +242,7 @@ const EventDetail = () => {
       <Box display="flex" flexDirection="column" alignItems="center" mt={10} gap={2}>
         <CircularProgress />
         <Typography color="text.secondary" variant="body2">
-          Memuat detail event…
+          Loading event details...
         </Typography>
       </Box>
     );
@@ -286,7 +286,7 @@ const EventDetail = () => {
               <TextField
                 autoFocus
                 size="small"
-                label="Nama Event"
+                label="Event Name"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 error={!!editError}
@@ -304,19 +304,19 @@ const EventDetail = () => {
               />
               <TextField
                 size="small"
-                label="Deskripsi"
+                label="Description"
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
                 disabled={editSaving}
                 fullWidth
                 multiline
                 minRows={2}
-                placeholder="Tambahkan deskripsi event…"
+                placeholder="Add event description..."
               />
               <TextField
                 type="date"
                 size="small"
-                label="Tanggal Event"
+                label="Event Date"
                 value={editDate}
                 onChange={(e) => setEditDate(e.target.value)}
                 disabled={editSaving}
@@ -331,7 +331,7 @@ const EventDetail = () => {
                   disabled={editSaving}
                   sx={{ borderRadius: "8px" }}
                 >
-                  {editSaving ? "Menyimpan…" : "Simpan"}
+                  {editSaving ? "Saving…" : "Save"}
                 </Button>
                 <Button
                   size="small"
@@ -339,7 +339,7 @@ const EventDetail = () => {
                   disabled={editSaving}
                   sx={{ borderRadius: "8px" }}
                 >
-                  Batal
+                  Cancel
                 </Button>
               </Box>
             </Box>
@@ -350,14 +350,14 @@ const EventDetail = () => {
                 <Typography variant="h4" fontWeight={700}>
                   {event?.name}
                 </Typography>
-                <Tooltip title="Edit nama, deskripsi & tanggal">
+                <Tooltip title="Edit name, description & date">
                   <IconButton size="small" onClick={handleEditStart}>
                     <Icon sx={{ fontSize: 20 }}>edit</Icon>
                   </IconButton>
                 </Tooltip>
               </Box>
               <Typography color="text.secondary" mt={0.5}>
-                {event?.description || "Tidak ada deskripsi"}
+                {event?.description || "No description"}
               </Typography>
               {event?.event_date && (
                 <Box display="flex" alignItems="center" gap={0.75} mt={1}>
@@ -378,7 +378,7 @@ const EventDetail = () => {
             onClick={handleOpenDialog}
             sx={{ borderRadius: "10px" }}
           >
-            Tambah Divisi
+            Add Division
           </Button>
           <Button
             variant="contained"
@@ -386,7 +386,7 @@ const EventDetail = () => {
             onClick={() => navigate(`/events/${id}/minutes/create`)}
             sx={{ borderRadius: "10px" }}
           >
-            Tambah Notulen
+            Add Minutes
           </Button>
         </Box>
       </Box>
@@ -396,18 +396,18 @@ const EventDetail = () => {
         <Grid item xs={12} md={4}>
           <StatCard
             icon="event_note"
-            label="Total Notulen"
+            label="Total Minutes"
             value={minutes.length}
             color="#6366f1"
           />
         </Grid>
         <Grid item xs={12} md={4}>
-          <StatCard icon="groups" label="Total Divisi" value={divisions.length} color="#10b981" />
+          <StatCard icon="groups" label="Total Divisions" value={divisions.length} color="#10b981" />
         </Grid>
         <Grid item xs={12} md={4}>
           <StatCard
             icon="today"
-            label="Tanggal Event"
+            label="Event Date"
             value={event?.event_date ? formatDate(event.event_date) : "-"}
             color="#f59e0b"
           />
@@ -415,12 +415,12 @@ const EventDetail = () => {
       </Grid>
 
       {/* Tabel Notulen */}
-      <MainCard title="Daftar Notulen">
+      <MainCard title="Minutes List">
         {minutes.length === 0 ? (
           <Box textAlign="center" py={4}>
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>description</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada notulen untuk event ini
+              No minutes for this event yet
             </Typography>
           </Box>
         ) : (
@@ -435,10 +435,10 @@ const EventDetail = () => {
                   <TableCell width={50} sx={{ fontWeight: 700 }}>
                     No
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Judul Notulen</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tanggal Rapat</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Minutes Title</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Meeting Date</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>
-                    Aksi
+                    Action
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -466,7 +466,7 @@ const EventDetail = () => {
                         sx={{ borderRadius: "8px" }}
                         onClick={() => navigate(`/minutes/${m.id}`)}
                       >
-                        Lihat
+                        View
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -481,10 +481,10 @@ const EventDetail = () => {
       <Box sx={{ mt: 4 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Typography variant="h5" fontWeight={700}>
-            Divisi Event
+            Event Divisions
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {divisions.length} divisi
+            {divisions.length} divisions
           </Typography>
         </Box>
 
@@ -496,7 +496,7 @@ const EventDetail = () => {
           >
             <Icon sx={{ fontSize: 48, color: "text.disabled" }}>groups</Icon>
             <Typography color="text.secondary" mt={1}>
-              Belum ada divisi
+              No divisions yet
             </Typography>
             <Button
               variant="outlined"
@@ -504,7 +504,7 @@ const EventDetail = () => {
               sx={{ mt: 2, borderRadius: "10px" }}
               onClick={handleOpenDialog}
             >
-              Tambah Divisi Pertama
+              Add First Division
             </Button>
           </Box>
         ) : (
@@ -536,7 +536,7 @@ const EventDetail = () => {
                       {division.name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      Klik untuk lihat detail
+                      Click to view details
                     </Typography>
                   </CardContent>
                 </Card>
@@ -554,11 +554,11 @@ const EventDetail = () => {
         maxWidth="xs"
         PaperProps={{ sx: { borderRadius: "16px" } }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>Tambah Divisi</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Add Division</DialogTitle>
 
         <DialogContent sx={{ pt: "12px !important" }}>
           <TextField
-            label="Nama Divisi"
+            label="Division Name"
             fullWidth
             autoFocus
             value={divName}
@@ -568,7 +568,7 @@ const EventDetail = () => {
             }}
             error={!!divError}
             helperText={divError}
-            placeholder="cth: Humas, Acara, Konsumsi…"
+            placeholder="e.g. PR, Event, Logistics…"
           />
         </DialogContent>
 
@@ -578,7 +578,7 @@ const EventDetail = () => {
             disabled={saving}
             sx={{ borderRadius: "8px" }}
           >
-            Batal
+            Cancel
           </Button>
           <Button
             variant="contained"
@@ -586,7 +586,7 @@ const EventDetail = () => {
             disabled={saving}
             sx={{ borderRadius: "8px", px: 3 }}
           >
-            {saving ? "Menyimpan…" : "Simpan"}
+            {saving ? "Saving…" : "Save"}
           </Button>
         </DialogActions>
       </Dialog>

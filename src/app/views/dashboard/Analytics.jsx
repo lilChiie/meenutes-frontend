@@ -192,7 +192,7 @@ const ChartTooltip = ({ active, payload, label }) => {
 const buildStatCards = (summary) => [
   {
     icon: <EventIcon />,
-    label: "Total Event",
+    label: "Total Events",
     value: summary.total_events ?? 0,
     color: COLOR.primary
   },
@@ -210,25 +210,25 @@ const buildStatCards = (summary) => [
   },
   {
     icon: <DescriptionIcon />,
-    label: "Total Notulen",
+    label: "Total Minutes",
     value: summary.total_minutes ?? 0,
     color: COLOR.danger
   },
   {
     icon: <CalendarIcon />,
-    label: "Hari Ini",
+    label: "Today",
     value: summary.daily_minutes ?? 0,
     color: COLOR.info
   },
   {
     icon: <GroupIcon />,
-    label: "Minggu Ini",
+    label: "This Week",
     value: summary.weekly_minutes ?? 0,
     color: COLOR.success
   },
   {
     icon: <TrendingUpIcon />,
-    label: "Bulan Ini",
+    label: "This Month",
     value: summary.monthly_minutes ?? 0,
     color: COLOR.purple
   }
@@ -262,7 +262,7 @@ const Dashboard = () => {
         setMinutes(minutesRes || []);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat dashboard.");
+        setError("Failed to load dashboard.");
       } finally {
       }
     };
@@ -289,10 +289,10 @@ const Dashboard = () => {
         <Box>
           <Breadcrumb routeSegments={[{ name: "Dashboard" }]} />
           <Typography variant="h5" fontWeight={800} mt={1}>
-            Selamat datang 👋
+            Welcome 👋
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Ringkasan aktivitas dan data terkini organisasi Anda.
+            Summary of your organization's activity and latest data.
           </Typography>
         </Box>
 
@@ -325,10 +325,10 @@ const Dashboard = () => {
         {/* Bar chart — Monthly Activity */}
         <Grid2 size={{ xs: 12, md: 8 }}>
           <SectionCard
-            title="Aktivitas Bulanan"
+            title="Monthly Activity"
             action={
               <Chip
-                label="6 Bulan Terakhir"
+                label="Last 6 Months"
                 size="small"
                 sx={{ bgcolor: `${COLOR.primary}15`, color: COLOR.primary, fontWeight: 600 }}
               />
@@ -347,7 +347,7 @@ const Dashboard = () => {
                 <Tooltip content={<ChartTooltip />} />
                 <Bar
                   dataKey="total_minutes"
-                  name="Notulen"
+                  name="Minutes"
                   fill={COLOR.success}
                   radius={[4, 4, 0, 0]}
                 />
@@ -356,7 +356,7 @@ const Dashboard = () => {
 
             {/* Legend */}
             <Box display="flex" gap={2} mt={1}>
-              {[["Notulen", COLOR.success]].map(([label, color]) => (
+              {[["Minutes", COLOR.success]].map(([label, color]) => (
                 <Box key={label} display="flex" alignItems="center" gap={0.75}>
                   <Box sx={{ width: 10, height: 10, borderRadius: 1, bgcolor: color }} />
                   <Typography variant="caption" color="text.secondary">
@@ -370,7 +370,7 @@ const Dashboard = () => {
 
         {/* Pie chart — Division Composition */}
         <Grid2 size={{ xs: 12, md: 4 }}>
-          <SectionCard title="Komposisi Divisi">
+          <SectionCard title="Division Composition">
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
@@ -416,14 +416,14 @@ const Dashboard = () => {
         {/* Recent Events */}
         <Grid2 size={{ xs: 12, md: 6 }}>
           <SectionCard
-            title="Event Terbaru"
+            title="Recent Events"
             action={
               <Button
                 size="small"
                 endIcon={<ArrowIcon sx={{ fontSize: 12 }} />}
                 sx={{ textTransform: "none", fontWeight: 600 }}
               >
-                Lihat Semua
+                View All
               </Button>
             }
           >
@@ -431,7 +431,7 @@ const Dashboard = () => {
               <Box textAlign="center" py={3}>
                 <EventIcon sx={{ fontSize: 40, color: "text.disabled" }} />
                 <Typography variant="body2" color="text.secondary" mt={1}>
-                  Belum ada event
+                  No events yet
                 </Typography>
               </Box>
             ) : (
@@ -441,8 +441,8 @@ const Dashboard = () => {
                   <ListItem
                     key={event.id}
                     primary={event.name}
-                    secondary={event.description || "Tidak ada deskripsi"}
-                    chip="Aktif"
+                    secondary={event.description || "No description"}
+                    chip="Active"
                     chipColor={COLOR.success}
                   />
                 ))
@@ -453,14 +453,14 @@ const Dashboard = () => {
         {/* Recent Minutes */}
         <Grid2 size={{ xs: 12, md: 6 }}>
           <SectionCard
-            title="Notulen Terbaru"
+            title="Recent Minutes"
             action={
               <Button
                 size="small"
                 endIcon={<ArrowIcon sx={{ fontSize: 12 }} />}
                 sx={{ textTransform: "none", fontWeight: 600 }}
               >
-                Lihat Semua
+                View All
               </Button>
             }
           >
@@ -468,7 +468,7 @@ const Dashboard = () => {
               <Box textAlign="center" py={3}>
                 <DescriptionIcon sx={{ fontSize: 40, color: "text.disabled" }} />
                 <Typography variant="body2" color="text.secondary" mt={1}>
-                  Belum ada notulen
+                  No minutes yet
                 </Typography>
               </Box>
             ) : (
@@ -478,8 +478,8 @@ const Dashboard = () => {
                   <ListItem
                     key={m.id}
                     primary={m.title}
-                    secondary={m.meeting_date || "Tanggal tidak tersedia"}
-                    chip="Rapat"
+                    secondary={m.meeting_date || "Date not available"}
+                    chip="Meeting"
                     chipColor={COLOR.info}
                   />
                 ))

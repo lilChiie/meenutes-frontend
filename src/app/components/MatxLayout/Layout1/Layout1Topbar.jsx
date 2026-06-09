@@ -127,18 +127,6 @@ const Layout1Topbar = () => {
               </Link>
             </StyledItem>
 
-            <StyledItem>
-              <Link to="/page-layouts/user-profile">
-                <Person />
-                <Span sx={{ marginInlineStart: 1 }}>Profile</Span>
-              </Link>
-            </StyledItem>
-
-            <StyledItem>
-              <Settings />
-              <Span sx={{ marginInlineStart: 1 }}>Settings</Span>
-            </StyledItem>
-
             <StyledItem onClick={logout}>
               <PowerSettingsNew />
               <Span sx={{ marginInlineStart: 1 }}>Logout</Span>

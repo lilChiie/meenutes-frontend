@@ -1,15 +1,15 @@
 const navigations = [
-  { name: "Beranda", path: "/dashboard/default", icon: "dashboard" },
+  { name: "Dashboard", path: "/dashboard/default", icon: "dashboard" },
   {
-    name: "Rapat",
+    name: "Meetings",
     icon: "group",
     children: [
       { name: "Internal", iconText: "I", path: "/meeting/internal" },
-      { name: "Acara", iconText: "A", path: "/meeting/event" }
+      { name: "Events", iconText: "E", path: "/meeting/event" }
     ]
   },
   {
-    name: "Kalender",
+    name: "Calendar",
     icon: "event",
     children: [
       { name: "Day", iconText: "D", path: "/calendar/day" },

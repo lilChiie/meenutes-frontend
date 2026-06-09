@@ -90,17 +90,17 @@ const toLocalDate = (dateStr) => {
 const formatDate = (dateStr) => {
   const d = toLocalDate(dateStr);
   if (!d) return "-";
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 };
 
 const getDaysLeft = (dateStr) => {
   const d = toLocalDate(dateStr);
-  if (!d) return { label: "Tanpa tanggal", color: "default" };
+  if (!d) return { label: "No date", color: "default" };
   const diff = Math.ceil((d - new Date()) / 86_400_000);
-  if (diff < 0) return { label: "Selesai", color: "default" };
-  if (diff === 0) return { label: "Hari ini", color: "error" };
-  if (diff <= 7) return { label: `${diff} hari lagi`, color: "warning" };
-  return { label: `${diff} hari lagi`, color: "primary" };
+  if (diff < 0) return { label: "Completed", color: "default" };
+  if (diff === 0) return { label: "Today", color: "error" };
+  if (diff <= 7) return { label: `${diff} days left`, color: "warning" };
+  return { label: `${diff} days left`, color: "primary" };
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ const EventList = () => {
         setEvents(enriched);
       } catch (err) {
         console.error(err);
-        setError("Gagal memuat data event. Pastikan server berjalan.");
+        setError("Failed to load event data. Make sure the server is running.");
       } finally {
         setLoading(false);
       }
@@ -178,8 +178,8 @@ const EventList = () => {
 
   const validate = () => {
     const e = {};
-    if (!newEvent.name.trim()) e.name = "Nama event wajib diisi";
-    if (!newEvent.event_date) e.event_date = "Tanggal event wajib diisi";
+    if (!newEvent.name.trim()) e.name = "Event name is required";
+    if (!newEvent.event_date) e.event_date = "Event date is required";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -212,11 +212,11 @@ const EventList = () => {
       ]);
 
       setOpenDialog(false);
-      showToast(`Event "${newEvent.name.trim()}" berhasil ditambahkan.`);  // ← tambah
+      showToast(`Event "${newEvent.name.trim()}" successfully added.`);  // ← tambah
     } catch (err) {
       console.error(err);
-      setErrors({ submit: "Gagal menyimpan event. Coba lagi." });
-      showToast("Gagal menyimpan event. Coba lagi.", "error");             // ← tambah
+      setErrors({ submit: "Failed to save event. Try again." });
+      showToast("Failed to save event. Try again.", "error");             // ← tambah
     } finally {
       setSaving(false);
     }
@@ -243,10 +243,10 @@ const EventList = () => {
       >
         <Box>
           <Typography variant="h4" fontWeight={700} gutterBottom>
-            Daftar Event
+            Event List
           </Typography>
           <Typography color="text.secondary">
-            Kelola semua event dan rapat divisi dalam satu tempat
+            Manage all events and division meetings in one place
           </Typography>
         </Box>
 
@@ -257,7 +257,7 @@ const EventList = () => {
           onClick={handleOpen}
           sx={{ borderRadius: "10px", px: 3 }}
         >
-          Tambah Event
+          Add Event
         </Button>
       </Box>
 
@@ -270,7 +270,7 @@ const EventList = () => {
       {/* Search */}
       <TextField
         fullWidth
-        placeholder="Cari event..."
+        placeholder="Search events..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         size="small"
@@ -289,13 +289,13 @@ const EventList = () => {
       {loading ? (
         <Box display="flex" flexDirection="column" alignItems="center" py={10} gap={2}>
           <CircularProgress />
-          <Typography color="text.secondary" variant="body2">Memuat event…</Typography>
+          <Typography color="text.secondary" variant="body2">Loading events...</Typography>
         </Box>
       ) : filtered.length === 0 ? (
         <EmptyState>
           <Icon sx={{ fontSize: 64, mb: 2, opacity: 0.3 }}>event_busy</Icon>
-          <Typography variant="h6" gutterBottom>Belum ada event</Typography>
-          <Typography variant="body2">Mulai dengan menambahkan event pertamamu</Typography>
+          <Typography variant="h6" gutterBottom>No events yet</Typography>
+          <Typography variant="body2">Get started by adding your first event</Typography>
         </EmptyState>
       ) : (
         <Grid container spacing={3}>
@@ -328,7 +328,7 @@ const EventList = () => {
                         overflow: "hidden"
                       }}
                     >
-                      {event.description || "Tidak ada deskripsi"}
+                      {event.description || "No description"}
                     </Typography>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 2 }}>
@@ -350,13 +350,13 @@ const EventList = () => {
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <Icon sx={{ fontSize: 16, color: "text.disabled" }}>groups</Icon>
                         <Typography variant="caption" color="text.secondary">
-                          {event.totalDivisions ?? 0} Divisi
+                          {event.totalDivisions ?? 0} Divisions
                         </Typography>
                       </Box>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                         <Icon sx={{ fontSize: 16, color: "text.disabled" }}>event_note</Icon>
                         <Typography variant="caption" color="text.secondary">
-                          {event.totalMeetings ?? 0} Rapat
+                          {event.totalMeetings ?? 0} Meetings
                         </Typography>
                       </Box>
                       <Box sx={{ flexGrow: 1 }} />
@@ -380,7 +380,7 @@ const EventList = () => {
         maxWidth="sm"
         PaperProps={{ sx: { borderRadius: "16px" } }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>Tambah Event Baru</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Add New Event</DialogTitle>
         <DialogContent
           sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: "16px !important" }}
         >
@@ -388,7 +388,7 @@ const EventList = () => {
             <Alert severity="error" sx={{ borderRadius: 2 }}>{errors.submit}</Alert>
           )}
           <TextField
-            label="Nama Event"
+            label="Event Name"
             fullWidth
             value={newEvent.name}
             onChange={(e) => setNewEvent((p) => ({ ...p, name: e.target.value }))}
@@ -396,7 +396,7 @@ const EventList = () => {
             helperText={errors.name}
           />
           <TextField
-            label="Deskripsi"
+            label="Description"
             fullWidth
             multiline
             rows={3}
@@ -404,7 +404,7 @@ const EventList = () => {
             onChange={(e) => setNewEvent((p) => ({ ...p, description: e.target.value }))}
           />
           <TextField
-            label="Tanggal Event"
+            label="Event Date"
             type="date"
             fullWidth
             InputLabelProps={{ shrink: true }}
@@ -420,7 +420,7 @@ const EventList = () => {
             disabled={saving}
             sx={{ borderRadius: "8px" }}
           >
-            Batal
+            Cancel
           </Button>
           <Button
             variant="contained"
@@ -428,7 +428,7 @@ const EventList = () => {
             disabled={saving}
             sx={{ borderRadius: "8px", px: 3 }}
           >
-            {saving ? "Menyimpan…" : "Simpan"}
+            {saving ? "Saving…" : "Save"}
           </Button>
         </DialogActions>
       </Dialog>

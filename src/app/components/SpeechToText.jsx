@@ -6,7 +6,7 @@ const SpeechToText = () => {
     { code: "en-US", name: "English (US)" },
     { code: "id-ID", name: "Bahasa Indonesia" },
     { code: "ja-JP", name: "Japanese" }
-    // Tambah bahasa lain kalau mau
+    // Add other languages if needed
   ]);
 
   const [selectedLang, setSelectedLang] = useState("en-US");
@@ -14,7 +14,7 @@ const SpeechToText = () => {
   const [text, setText] = useState("");
   const recognitionRef = useRef(null);
 
-  // Inisialisasi SpeechRecognition
+  // Initialize SpeechRecognition
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -22,11 +22,11 @@ const SpeechToText = () => {
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.interimResults = true;
     } else {
-      alert("Browser Anda tidak mendukung Web Speech API.");
+      alert("Your browser does not support Web Speech API.");
     }
   }, []);
 
-  // Fungsi mulai / berhenti rekam
+  // Start / stop recording function
   const handleRecord = () => {
     const recognition = recognitionRef.current;
     if (!recognition) return;
@@ -57,12 +57,12 @@ const SpeechToText = () => {
     }
   };
 
-  // Fungsi hapus teks
+  // Clear text function
   const handleClear = () => {
     setText("");
   };
 
-  // Fungsi download hasil teks
+  // Download text result function
   const handleDownload = () => {
     const blob = new Blob([text], { type: "text/plain" });
     const a = document.createElement("a");
@@ -87,7 +87,7 @@ const SpeechToText = () => {
         Speech to Text
       </Typography>
 
-      {/* Pilih Bahasa */}
+      {/* Choose Language */}
       <Typography variant="body2" sx={{ mb: 1 }}>
         Language:
       </Typography>
@@ -104,7 +104,7 @@ const SpeechToText = () => {
         ))}
       </Select>
 
-      {/* Tombol Rekam */}
+      {/* Record Button */}
       <Button
         variant={recording ? "contained" : "outlined"}
         color="primary"
@@ -115,7 +115,7 @@ const SpeechToText = () => {
         {recording ? "Stop Listening" : "Start Listening"}
       </Button>
 
-      {/* Hasil Teks */}
+      {/* Text Result */}
       <Typography variant="body2" sx={{ mb: 1 }}>
         Result:
       </Typography>
@@ -132,7 +132,7 @@ const SpeechToText = () => {
         {text || "(no text yet)"}
       </Box>
 
-      {/* Tombol Clear dan Download */}
+      {/* Clear and Download Buttons */}
       <Box sx={{ display: "flex", gap: 2 }}>
         <Button variant="outlined" color="secondary" onClick={handleClear}>
           Clear
@@ -148,8 +148,8 @@ const SpeechToText = () => {
         color="text.secondary"
         sx={{ mt: 2, display: "block", textAlign: "center" }}
       >
-        🎙️ Suara Anda hanya digunakan untuk proses pengenalan suara melalui Web Speech API dan tidak
-        disimpan oleh aplikasi ini.
+        🎙️ Your voice is only used for the speech recognition process via the Web Speech API and is not
+        stored by this application.
       </Typography>
     </Box>
   );

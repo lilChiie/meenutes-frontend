@@ -1,0 +1,416 @@
+# Meenutes - 9 Activity Diagrams (Sintaksis Mermaid - Format 2 Swimlane: Admin & Sistem)
+
+Dokumen ini berisi kode Mermaid untuk ke-9 Activity Diagram sistem Meenutes dengan pembagian swimlane **Admin** dan **Sistem** serta menggunakan bentuk standar sesuai referensi gambar Anda.
+
+---
+
+## 1. Mengelola Divisi Acara
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef decision fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start1([Mulai])
+        Masuk1[Masuk ke Sistem]
+        Akses1[Mengakses halaman Kelola Divisi Acara]
+        KlikTambah1[Menekan tombol Tambah Divisi Acara]
+        IsiForm1[Mengisi formulir]
+        DecPublish1{Publish?}
+        KlikPublish1[Menekan tombol publish]
+        KlikDraft1[Menekan tombol draft]
+    end
+
+    subgraph Sistem [Sistem]
+        TampilHalaman1[Menampilkan halaman kelola divisi acara]
+        TampilForm1[Menampilkan formulir]
+        ValidPublish1{Valid?}
+        SavePublish1[Menyimpan divisi acara dan publish]
+        EndPublish1([Selesai])
+        ValidDraft1{Valid?}
+        SaveDraft1[Menyimpan divisi acara sebagai draft]
+        EndDraft1([Selesai])
+    end
+
+    Start1 --> Masuk1
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Masuk1 --> Akses1
+    Akses1 --> TampilHalaman1
+    TampilHalaman1 --> KlikTambah1
+    KlikTambah1 --> TampilForm1
+    TampilForm1 --> IsiForm1
+    IsiForm1 --> DecPublish1
+
+    DecPublish1 -- Ya --> KlikPublish1
+    KlikPublish1 --> ValidPublish1
+    ValidPublish1 -- Ya --> SavePublish1
+    SavePublish1 --> EndPublish1
+    ValidPublish1 -- Tidak --> IsiForm1
+
+    DecPublish1 -- Tidak --> KlikDraft1
+    KlikDraft1 --> ValidDraft1
+    ValidDraft1 -- Ya --> SaveDraft1
+    SaveDraft1 --> EndDraft1
+    ValidDraft1 -- Tidak --> IsiForm1
+
+    class Start1 startEnd;
+    class EndPublish1,EndDraft1 startEnd;
+    class Masuk1,Akses1,KlikTambah1,IsiForm1,KlikPublish1,KlikDraft1 process;
+    class TampilHalaman1,TampilForm1,SavePublish1,SaveDraft1 process;
+    class DecPublish1,ValidPublish1,ValidDraft1 decision;
+```
+
+---
+
+## 2. Mengelola Acara
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef decision fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start2([Mulai])
+        Masuk2[Masuk ke Sistem]
+        Akses2[Mengakses halaman Kelola Acara]
+        KlikTambah2[Menekan tombol Tambah Acara]
+        IsiForm2[Mengisi formulir]
+        DecPublish2{Publish?}
+        KlikPublish2[Menekan tombol publish]
+        KlikDraft2[Menekan tombol draft]
+    end
+
+    subgraph Sistem [Sistem]
+        TampilHalaman2[Menampilkan halaman kelola acara]
+        TampilForm2[Menampilkan formulir]
+        ValidPublish2{Valid?}
+        SavePublish2[Menyimpan acara dan publish]
+        EndPublish2([Selesai])
+        ValidDraft2{Valid?}
+        SaveDraft2[Menyimpan acara sebagai draft]
+        EndDraft2([Selesai])
+    end
+
+    Start2 --> Masuk2
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Masuk2 --> Akses2
+    Akses2 --> TampilHalaman2
+    TampilHalaman2 --> KlikTambah2
+    KlikTambah2 --> TampilForm2
+    TampilForm2 --> IsiForm2
+    IsiForm2 --> DecPublish2
+
+    DecPublish2 -- Ya --> KlikPublish2
+    KlikPublish2 --> ValidPublish2
+    ValidPublish2 -- Ya --> SavePublish2
+    SavePublish2 --> EndPublish2
+    ValidPublish2 -- Tidak --> IsiForm2
+
+    DecPublish2 -- Tidak --> KlikDraft2
+    KlikDraft2 --> ValidDraft2
+    ValidDraft2 -- Ya --> SaveDraft2
+    SaveDraft2 --> EndDraft2
+    ValidDraft2 -- Tidak --> IsiForm2
+
+    class Start2 startEnd;
+    class EndPublish2,EndDraft2 startEnd;
+    class Masuk2,Akses2,KlikTambah2,IsiForm2,KlikPublish2,KlikDraft2 process;
+    class TampilHalaman2,TampilForm2,SavePublish2,SaveDraft2 process;
+    class DecPublish2,ValidPublish2,ValidDraft2 decision;
+```
+
+---
+
+## 3. Mengelola Divisi Internal
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef decision fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start3([Mulai])
+        Masuk3[Masuk ke Sistem]
+        Akses3[Mengakses halaman Kelola Divisi Internal]
+        KlikTambah3[Menekan tombol Tambah Divisi Internal]
+        IsiForm3[Mengisi formulir]
+        DecPublish3{Publish?}
+        KlikPublish3[Menekan tombol publish]
+        KlikDraft3[Menekan tombol draft]
+    end
+
+    subgraph Sistem [Sistem]
+        TampilHalaman3[Menampilkan halaman kelola divisi internal]
+        TampilForm3[Menampilkan formulir]
+        ValidPublish3{Valid?}
+        SavePublish3[Menyimpan divisi internal dan publish]
+        EndPublish3([Selesai])
+        ValidDraft3{Valid?}
+        SaveDraft3[Menyimpan divisi internal sebagai draft]
+        EndDraft3([Selesai])
+    end
+
+    Start3 --> Masuk3
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Masuk3 --> Akses3
+    Akses3 --> TampilHalaman3
+    TampilHalaman3 --> KlikTambah3
+    KlikTambah3 --> TampilForm3
+    TampilForm3 --> IsiForm3
+    IsiForm3 --> DecPublish3
+
+    DecPublish3 -- Ya --> KlikPublish3
+    KlikPublish3 --> ValidPublish3
+    ValidPublish3 -- Ya --> SavePublish3
+    SavePublish3 --> EndPublish3
+    ValidPublish3 -- Tidak --> IsiForm3
+
+    DecPublish3 -- Tidak --> KlikDraft3
+    KlikDraft3 --> ValidDraft3
+    ValidDraft3 -- Ya --> SaveDraft3
+    SaveDraft3 --> EndDraft3
+    ValidDraft3 -- Tidak --> IsiForm3
+
+    class Start3 startEnd;
+    class EndPublish3,EndDraft3 startEnd;
+    class Masuk3,Akses3,KlikTambah3,IsiForm3,KlikPublish3,KlikDraft3 process;
+    class TampilHalaman3,TampilForm3,SavePublish3,SaveDraft3 process;
+    class DecPublish3,ValidPublish3,ValidDraft3 decision;
+```
+
+---
+
+## 4. Menampilkan Kalender
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start4([Mulai])
+        Masuk4[Masuk ke Sistem]
+        Akses4[Mengakses halaman Kalender]
+        PilihFilter4[Memilih filter tampilan harian/mingguan/bulanan]
+    end
+
+    subgraph Sistem [Sistem]
+        Tampil4[Menampilkan halaman Kalender]
+        ProsesSP4[Memproses data rapat dengan Stored Procedure]
+        RenderKalender4[Menampilkan daftar rapat pada Kalender]
+        End4([Selesai])
+    end
+
+    Start4 --> Masuk4
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Masuk4 --> Akses4
+    Akses4 --> Tampil4
+    Tampil4 --> PilihFilter4
+    PilihFilter4 --> ProsesSP4
+    ProsesSP4 --> RenderKalender4
+    RenderKalender4 --> End4
+
+    class Start4,End4 startEnd;
+    class Masuk4,Akses4,PilihFilter4 process;
+    class Tampil4,ProsesSP4,RenderKalender4 process;
+```
+
+---
+
+## 5. Login
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef decision fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef error fill:#FFEBEE,stroke:#EF5350,stroke-width:2px,color:#C62828;
+
+    subgraph Admin [Admin]
+        Start5([Mulai])
+        BukaLogin5[Buka halaman Login]
+        InputCreds5[Masukkan Username & Password]
+    end
+
+    subgraph Sistem [Sistem]
+        TampilForm5[Tampilkan Form Kredensial]
+        ValidasiCreds5[Memvalidasi kredensial pengguna]
+        DecValid5{Kredensial valid?}
+        ShowError5[Menampilkan pesan error login]
+        GenToken5[Generate JWT token dan redirect ke Dashboard]
+        End5([Selesai])
+    end
+
+    Start5 --> BukaLogin5
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    BukaLogin5 --> TampilForm5
+    TampilForm5 --> InputCreds5
+    InputCreds5 --> ValidasiCreds5
+    ValidasiCreds5 --> DecValid5
+
+    DecValid5 -- Tidak --> ShowError5
+    ShowError5 --> InputCreds5
+
+    DecValid5 -- Ya --> GenToken5
+    GenToken5 --> End5
+
+    class Start5,End5 startEnd;
+    class BukaLogin5,InputCreds5 process;
+    class TampilForm5,ValidasiCreds5,GenToken5 process;
+    class ShowError5 error;
+    class DecValid5 decision;
+```
+
+---
+
+## 6. Tambah Rapat
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start6([Mulai])
+        AksesForm6[Mengakses halaman Tambah Rapat Baru]
+        IsiForm6[Mengisi form rapat judul/tanggal/event/divisi]
+        Simpan6[Menekan tombol simpan]
+    end
+
+    subgraph Sistem [Sistem]
+        TampilForm6[Menampilkan form input rapat baru]
+        ValidasiRapat6[Memvalidasi data dan menyimpan rapat ke Database]
+        Sukses6[Menampilkan pesan rapat berhasil ditambahkan]
+        End6([Selesai])
+    end
+
+    Start6 --> AksesForm6
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    AksesForm6 --> TampilForm6
+    TampilForm6 --> IsiForm6
+    IsiForm6 --> Simpan6
+    Simpan6 --> ValidasiRapat6
+    ValidasiRapat6 --> Sukses6
+    Sukses6 --> End6
+
+    class Start6,End6 startEnd;
+    class AksesForm6,IsiForm6,Simpan6 process;
+    class TampilForm6,ValidasiRapat6,Sukses6 process;
+```
+
+---
+
+## 7. Logout
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start7([Mulai])
+        KlikLogout7[Menekan tombol Logout]
+    end
+
+    subgraph Sistem [Sistem]
+        HapusToken7[Menghapus JWT token dari local storage]
+        RedirectLogin7[Margarahkan kembali ke halaman Login]
+        End7([Selesai])
+    end
+
+    Start7 --> KlikLogout7
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    KlikLogout7 --> HapusToken7
+    HapusToken7 --> RedirectLogin7
+    RedirectLogin7 --> End7
+
+    class Start7,End7 startEnd;
+    class KlikLogout7 process;
+    class HapusToken7,RedirectLogin7 process;
+```
+
+---
+
+## 8. Mengonversi Suara Menjadi Teks (Speech-to-Text)
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+    classDef decision fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start8([Mulai])
+        Akses8[Membuka halaman Detail Rapat]
+        KlikStart8[Menekan tombol Mulai Rekaman]
+        DecStop8{Selesai rekaman?}
+        KlikStop8[Menekan tombol Selesai Rekaman]
+    end
+
+    subgraph Sistem [Sistem]
+        Aktifkan8[Mengaktifkan mikrofon dan menangkap audio]
+        STT8[Mengonversi suara menjadi teks secara real-time]
+        SaveDb8[Menyimpan teks transkripsi ke database]
+        Nonaktifkan8[Menonaktifkan mikrofon]
+        End8([Selesai])
+    end
+
+    Start8 --> Akses8
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Akses8 --> KlikStart8
+    KlikStart8 --> Aktifkan8
+    Aktifkan8 --> STT8
+    STT8 --> SaveDb8
+    SaveDb8 --> DecStop8
+
+    DecStop8 -- Tidak --> Aktifkan8
+    DecStop8 -- Ya --> KlikStop8
+    KlikStop8 --> Nonaktifkan8
+    Nonaktifkan8 --> End8
+
+    class Start8,End8 startEnd;
+    class Akses8,KlikStart8,KlikStop8 process;
+    class Aktifkan8,STT8,SaveDb8,Nonaktifkan8 process;
+    class DecStop8 decision;
+```
+
+---
+
+## 9. Mengonversi Teks Menjadi Ringkasan (Summarization)
+```mermaid
+flowchart TD
+    classDef startEnd fill:#000000,stroke:#000000,stroke-width:2px,color:#ffffff;
+    classDef process fill:#FFFFFF,stroke:#000000,stroke-width:2px,color:#000000;
+
+    subgraph Admin [Admin]
+        Start9([Mulai])
+        Akses9[Membuka halaman Detail Rapat]
+        KlikRingkas9[Menekan tombol Buat Ringkasan]
+    end
+
+    subgraph Sistem [Sistem]
+        KirimReq9[Mengambil transkrip dan memanggil Gemini API]
+        ProsesAI9[Gemini AI memproses dan membuat ringkasan]
+        SaveDb9[Menyimpan hasil ringkasan ke database]
+        TampilRingkas9[Menampilkan ringkasan di halaman detail rapat]
+        End9([Selesai])
+    end
+
+    Start9 --> Akses9
+    linkStyle 0 stroke:#FF0000,stroke-width:2px;
+
+    Akses9 --> KlikRingkas9
+    KlikRingkas9 --> KirimReq9
+    KirimReq9 --> ProsesAI9
+    ProsesAI9 --> SaveDb9
+    SaveDb9 --> TampilRingkas9
+    TampilRingkas9 --> End9
+
+    class Start9,End9 startEnd;
+    class Akses9,KlikRingkas9 process;
+    class KirimReq9,ProsesAI9,SaveDb9,TampilRingkas9 process;
+```
